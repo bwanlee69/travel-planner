@@ -1,0 +1,564 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>여행 동선 편집기</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700&display=swap">
+<style>
+/* Interactive route editor: drag pins on a self-drawn map, click to add, reorder in list. */
+:root{
+  --bg:#f4f1ec; --surface:#ffffff; --surface2:#f8f5f0; --fg:#26221d; --muted:#746e64;
+  --line:#e2dcd2; --it:#c0603a; --pl:#3d6b9c; --accent:#8a2f3b; --new:#2f7d5b;
+  --land:#eae4d8; --land2:#f0ebe1; --sea:#eef1f3; --border-land:#d4ccbd;
+  --shadow:rgba(60,45,30,.12); --sans:'Noto Sans KR',system-ui,sans-serif; --serif:'Noto Serif KR',Georgia,serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1a1813; --surface:#23201a; --surface2:#2b2721; --fg:#ece6dc; --muted:#a69e90;
+  --line:#37322b; --it:#db7d52; --pl:#71a2d2; --accent:#cf6f7b; --new:#53b88a;
+  --land:#2f2b24; --land2:#363128; --sea:#1f1d18; --border-land:#443e34; --shadow:rgba(0,0,0,.45); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#1a1813; --surface:#23201a; --surface2:#2b2721; --fg:#ece6dc; --muted:#a69e90;
+  --line:#37322b; --it:#db7d52; --pl:#71a2d2; --accent:#cf6f7b; --new:#53b88a;
+  --land:#2f2b24; --land2:#363128; --sea:#1f1d18; --border-land:#443e34; --shadow:rgba(0,0,0,.45); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);margin:0;line-height:1.5}
+.app{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;min-height:100%;
+  padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));padding-block:0}
+header{padding-block:18px 10px}
+.eyebrow{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-family:var(--serif);font-size:clamp(1.3rem,4vw,1.8rem);margin:4px 0 0}
+.hint{font-size:.82rem;color:var(--muted);margin-top:7px}
+.hint b{color:var(--fg)}
+
+.layout{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start;padding-bottom:20px}
+@media (max-width:780px){.layout{grid-template-columns:1fr}}
+
+.mapwrap{position:relative;background:var(--sea);border:1px solid var(--line);border-radius:14px;
+  overflow:hidden;box-shadow:0 2px 14px var(--shadow)}
+svg#map{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+svg#map.grabbing{cursor:grabbing}
+.ctrls{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
+.ctrls button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface);
+  color:var(--fg);font-size:1.1rem;font-weight:700;cursor:pointer;box-shadow:0 1px 4px var(--shadow);line-height:1}
+.ctrls button:hover{background:var(--surface2)}
+.maphelp{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--surface) 88%,transparent);
+  border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:.72rem;color:var(--muted);max-width:70%}
+.pin{cursor:grab}.pin.dragging{cursor:grabbing}
+.pinlabel{font-family:var(--sans);font-weight:700;font-size:12px;paint-order:stroke;stroke-width:3px;stroke-linejoin:round}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 2px 14px var(--shadow)}
+.panel .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.btn{border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:9px;
+  padding:7px 11px;font-size:.82rem;font-weight:700;cursor:pointer;font-family:var(--sans)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn:hover{filter:brightness(.97)}
+.saved{font-size:.72rem;color:var(--new);font-weight:700;margin-left:auto}
+.list{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}
+.item{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;
+  background:var(--surface2);border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:8px 9px}
+.item.it{border-left-color:var(--it)}.item.pl{border-left-color:var(--pl)}.item.other{border-left-color:var(--muted)}
+.ord{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;
+  font-weight:700;font-size:.82rem;font-family:var(--serif)}
+.item.it .ord{background:var(--it)}.item.pl .ord{background:var(--pl)}.item.other .ord{background:var(--muted)}
+.fields{min-width:0;display:flex;flex-direction:column;gap:4px}
+.fields input[type=text]{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--fg);
+  border-radius:6px;padding:4px 7px;font-size:.88rem;font-family:var(--sans);font-weight:500}
+.nrow{display:flex;align-items:center;gap:6px;font-size:.74rem;color:var(--muted)}
+.nrow input{width:44px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:2px 5px;font-size:.78rem;text-align:center;font-family:var(--sans)}
+.nrow select{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:2px 3px;font-size:.72rem;font-family:var(--sans);max-width:92px}
+.lrow{display:flex;align-items:center;gap:6px;margin-top:5px}
+.lrow .ic{font-size:.72rem}
+.lrow .lk{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;padding:3px 6px;font-size:.7rem;font-family:var(--sans)}
+.lrow .go{font-size:.68rem;font-weight:700;color:var(--pl);text-decoration:none;white-space:nowrap;border:1px solid var(--line);border-radius:6px;padding:3px 7px}
+.lrow .go:hover{background:var(--surface2)}
+.lchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lchips .chip{font-size:.72rem;font-weight:700;text-decoration:none;color:var(--pl);
+  border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--surface2);white-space:nowrap}
+.lchips .chip:hover{background:var(--surface);filter:brightness(.98)}
+.nrow .ctag{font-weight:700}
+.nrow .flychip{font-size:.7rem;font-weight:700;text-decoration:none;color:var(--pl);border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:var(--surface2);white-space:nowrap;margin-left:4px}
+.nrow .flychip:hover{background:var(--surface)}
+.namerow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.namerow .nm{flex:0 1 150px;width:auto;min-width:90px}
+.namerow .hn{flex:1 1 auto;min-width:0;font-size:.74rem;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nd{font-size:.72rem;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:3px;flex:none}
+.nd .ng{width:34px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;padding:2px 3px;font-size:.72rem;text-align:center;font-family:var(--sans);margin-left:6px}
+.nd .bk{font-size:.68rem;color:var(--muted);margin-left:1px}
+.nrow .rt{font-size:.72rem;color:var(--pl);font-weight:700;white-space:nowrap}
+.acts{display:flex;flex-direction:column;gap:3px}
+.acts button{width:26px;height:20px;border:1px solid var(--line);background:var(--surface);color:var(--muted);
+  border-radius:5px;cursor:pointer;font-size:.7rem;line-height:1;padding:0}
+.acts button:hover{color:var(--fg)}
+.acts .del:hover{color:#c0392b;border-color:#c0392b}
+.total{margin-top:11px;padding-top:10px;border-top:1px solid var(--line);font-size:.84rem;color:var(--muted);display:flex;justify-content:space-between}
+.total b{color:var(--fg);font-family:var(--serif)}
+.loaderr{padding:30px;text-align:center;color:var(--muted);font-size:.9rem}
+footer{color:var(--muted);font-size:.74rem;text-align:center;padding:10px 0 28px;line-height:1.6}
+.options{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px;box-shadow:0 2px 14px var(--shadow)}
+.options h2{font-family:var(--serif);font-size:1.12rem;margin:0}
+.options h3{font-size:.9rem;margin:15px 0 3px}
+.osub{font-size:.75rem;color:var(--muted);margin:3px 0 7px}
+.opt{display:flex;gap:8px;align-items:baseline;font-size:.86rem;padding:7px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.otag{font-weight:700;font-size:.7rem;color:#fff;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.otag.w{background:var(--pl)}.otag.r{background:var(--it)}.otag.o{background:var(--accent)}.otag.n{background:var(--muted)}
+.opt .od{color:var(--muted);font-size:.8rem}
+.opt .od .pr{color:var(--accent);font-weight:700}
+</style>
+
+<div class="app">
+  <header>
+    <div class="eyebrow">잠정안 · 직접 편집</div>
+    <h1>여행 동선 편집기 — 2027 봄</h1>
+    <div class="hint"><b>핀을 끌어서</b> 옮기고, <b>지도 빈 곳을 클릭</b>해 새 장소 추가, 오른쪽에서 <b>이름·박수·순서</b>를 바꾸세요. 변경은 자동 저장됩니다.</div>
+  </header>
+
+  <div class="layout">
+    <div class="mapwrap">
+      <svg id="map" viewBox="0 0 1000 720" aria-label="편집 가능한 여행 지도"></svg>
+      <div class="ctrls">
+        <button id="zin" title="확대">+</button>
+        <button id="zout" title="축소">−</button>
+        <button id="fit" title="전체 보기">⤢</button>
+      </div>
+      <div class="maphelp">핀 드래그로 이동 · 선 위 🚗/🚆/✈ 아이콘을 눌러 교통편 변경</div>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <button class="btn primary" id="add">+ 장소 추가</button>
+        <button class="btn" id="reset">초기화</button>
+        <button class="btn" id="exp">📋 복사</button>
+        <span class="saved" id="saved">저장됨</span>
+      </div>
+      <div class="startrow" style="display:flex;align-items:center;gap:8px;margin:2px 0 10px;flex-wrap:wrap;font-size:.84rem">
+        <span style="font-weight:700">🛫 출발일</span>
+        <input type="date" id="startdate" style="border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:3px 6px;font-family:var(--sans);font-size:.82rem"/>
+        <span id="retwarn" style="font-size:.74rem;font-weight:700"></span>
+      </div>
+      <div class="list" id="list"></div>
+      <div class="total"><span>총 거점</span><span><b id="tcount">0</b>곳 · 숙박 <b id="tnights">0</b>박</span></div>
+      <div class="total" style="border-top:none;padding-top:0;margin-top:3px"><span id="tdates" style="font-size:.78rem;color:var(--pl);font-weight:700"></span></div>
+      <textarea id="exportbox" hidden readonly style="margin-top:10px;width:100%;height:118px;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.8rem;font-family:var(--sans);background:var(--surface2);color:var(--fg);box-sizing:border-box"></textarea>
+    </div>
+  </div>
+
+  <section class="options">
+    <h2>✈ 비행 플랜 (확정 구조)</h2>
+    <div class="osub">장거리(한국↔폴란드)만 <b>비즈니스</b>, 유럽 내 구간은 <b>이코노미</b> · 동맹이 달라 <b>따로 발권</b> · 비즈 요금=LOT 실조회(2026-10-29, 2인)</div>
+
+    <h3>입국 (IN) — 바르샤바 경유 → 로마</h3>
+    <div class="opt"><span class="otag w">IN-1</span><b>ICN → 바르샤바</b> <span class="od">· 비즈·장거리 · 13h05 <b>직항</b> (LO98) 08:40→13:45 <b class="pr">₩1,689,300/인</b> · 도착 후 바르샤바 1박</span></div>
+    <div class="opt"><span class="otag w">IN-2</span><b>바르샤바 → 로마</b> <span class="od">· 유럽내 <b>이코노미</b> · LOT 직항 <b>LO301 08:15→10:45</b> (2h30·실조회) · 오후편 LO303도 있음 <b class="pr">₩134,300/인</b></span></div>
+
+    <h3>출국 (OUT) — 밀라노 → 크라쿠프 → 브로츠와프 → ICN</h3>
+    <div class="opt"><span class="otag o">OUT-1</span><b>밀라노 → 크라쿠프</b> <span class="od">· <b>위즈에어 직항</b> (MXP→KRK, A321neo, 주7회): W62067 19:18→21:13 / W62068 21:10→23:05 (1h55) <b class="pr">€30~80 + 수하물료</b></span></div>
+    <div class="opt"><span class="otag n">OUT-2</span><b>크라쿠프 →(자코파네)→ 브로츠와프</b> <span class="od">· 폴란드 내 이동 · 차/기차 (비행 아님)</span></div>
+    <div class="opt"><span class="otag o">OUT-3</span><b>브로츠와프 → ICN</b> <span class="od">· 비즈·장거리 · 11h10 <b>직항</b> (LO2005·<b>금요일만</b>) · 16:45→익일 10:55 <b class="pr">₩1,995,700/인</b></span></div>
+
+    <div class="osub" style="margin-top:12px">💰 비즈 장거리 <b>2인 합계 ₩7,397,600</b> (ICN→바르샤바 ₩3,406,200 + 브로츠와프→ICN ₩3,991,400) · 유럽내 이코노미 2구간(바르샤바→로마, 밀라노→크라쿠프)은 별도 조회 예정</div>
+    <div class="osub">⚠ 귀국 직항(브로츠와프→ICN)은 <b>금요일만</b> → 전체 일정이 <b>금요일 귀국</b>으로 끝나야 함 (위 날짜 바에서 ✓ 확인)</div>
+  </section>
+
+  <footer>직접 편집본은 이 브라우저에 자동 저장돼요 · 지도는 오프라인으로 그려짐 · 비용 견적은 다음 단계</footer>
+</div>
+
+<script>
+(function(){
+  var GEO_EMBED = {"Italy":[[[12.19,47.09],[11.74,46.97],[11.62,47.01],[11.19,46.97],[11.03,46.77],[10.73,46.78],[10.77,46.82],[10.68,46.88],[10.47,46.85],[10.38,46.69],[10.49,46.61],[10.46,46.53],[10.25,46.57],[10.24,46.64],[10.04,46.54],[10.04,46.44],[10.16,46.42],[10.1,46.33],[10.15,46.23],[10.04,46.23],[9.95,46.38],[9.74,46.35],[9.71,46.29],[9.56,46.3],[9.46,46.38],[9.46,46.51],[9.41,46.47],[9.28,46.5],[9.25,46.43],[9.3,46.33],[9.25,46.23],[9.01,46.03],[8.99,45.97],[9.09,45.9],[9.03,45.82],[8.91,45.83],[8.9,45.96],[8.78,45.99],[8.85,46.07],[8.61,46.12],[8.44,46.25],[8.44,46.46],[8.08,46.26],[8.16,46.18],[8.15,46.14],[8.03,46.1],[8.01,46.01],[7.91,46.0],[7.87,45.92],[7.55,45.99],[7.38,45.9],[7.29,45.92],[7.11,45.86],[7.04,45.92],[6.94,45.85],[6.82,45.84],[6.81,45.73],[7.0,45.64],[7.01,45.5],[7.18,45.4],[7.07,45.21],[6.63,45.11],[6.68,45.02],[6.75,45.02],[6.75,44.91],[7.01,44.84],[7.08,44.68],[6.98,44.69],[6.85,44.53],[6.95,44.43],[6.89,44.36],[7.0,44.24],[7.36,44.12],[7.68,44.18],[7.7,44.04],[7.5,43.87],[7.56,43.77],[8.09,43.89],[8.19,43.95],[8.25,44.1],[8.43,44.18],[8.46,44.28],[8.74,44.41],[9.13,44.35],[9.23,44.28],[9.25,44.33],[9.83,44.03],[9.88,44.02],[9.85,44.09],[10.1,43.99],[10.23,43.84],[10.31,43.47],[10.51,43.26],[10.48,42.96],[10.51,42.91],[10.6,42.94],[10.76,42.9],[10.71,42.81],[10.96,42.72],[11.18,42.5],[11.14,42.44],[11.08,42.46],[11.1,42.38],[11.34,42.39],[11.61,42.29],[11.82,42.02],[11.91,42.03],[12.11,41.92],[12.21,41.74],[12.41,41.64],[12.59,41.45],[12.93,41.36],[13.01,41.22],[13.31,41.28],[13.51,41.21],[13.73,41.22],[14.01,40.91],[14.03,40.79],[14.28,40.81],[14.43,40.73],[14.3,40.6],[14.32,40.56],[14.74,40.67],[14.97,40.38],[14.88,40.24],[15.12,40.15],[15.26,40.01],[15.41,39.98],[15.62,40.05],[15.75,39.87],[15.85,39.58],[15.97,39.44],[16.07,39.04],[16.2,38.88],[16.13,38.73],[15.84,38.67],[15.8,38.62],[15.91,38.53],[15.77,38.28],[15.62,38.24],[15.61,38.04],[15.67,37.93],[16.04,37.9],[16.33,38.28],[16.59,38.43],[16.59,38.77],[16.96,38.93],[17.09,38.88],[17.22,39.03],[17.13,39.12],[17.17,39.22],[17.11,39.26],[17.17,39.41],[16.77,39.63],[16.55,39.67],[16.5,39.77],[16.64,39.97],[16.62,40.07],[16.95,40.45],[17.12,40.51],[17.22,40.47],[17.19,40.4],[17.49,40.29],[17.81,40.27],[17.98,40.11],[17.93,40.06],[17.99,40.04],[18.01,39.94],[18.33,39.78],[18.4,39.81],[18.42,39.95],[18.53,40.12],[18.43,40.3],[17.94,40.7],[17.5,40.83],[17.1,41.07],[15.95,41.48],[15.91,41.61],[16.22,41.79],[16.2,41.88],[16.08,41.96],[15.39,41.91],[15.1,41.95],[14.74,42.11],[14.74,42.18],[14.55,42.24],[14.1,42.58],[13.65,43.56],[13.56,43.63],[13.39,43.65],[12.84,43.97],[12.72,43.99],[12.39,44.23],[12.26,44.76],[12.29,44.83],[12.32,44.78],[12.4,44.79],[12.57,44.96],[12.34,45.12],[12.31,45.26],[12.37,45.4],[13.1,45.63],[13.21,45.71],[13.43,45.67],[13.57,45.72],[13.54,45.77],[13.73,45.69],[13.77,45.61],[13.72,45.6],[13.92,45.63],[13.79,45.74],[13.6,45.81],[13.64,45.99],[13.48,46.01],[13.67,46.17],[13.41,46.22],[13.37,46.29],[13.6,46.44],[13.69,46.44],[13.71,46.52],[12.4,46.7],[12.12,46.99],[12.24,47.07],[12.19,47.09]],[[15.55,38.31],[15.27,38.21],[15.22,38.27],[15.21,38.2],[15.09,38.13],[14.91,38.2],[14.5,38.04],[14.02,38.04],[13.77,37.97],[13.57,38.04],[13.54,38.12],[13.39,38.11],[13.32,38.23],[13.11,38.2],[13.05,38.14],[13.06,38.08],[12.9,38.03],[12.74,38.2],[12.72,38.13],[12.48,38.02],[12.42,37.81],[12.45,37.72],[12.67,37.55],[12.94,37.56],[13.01,37.49],[13.15,37.49],[13.74,37.14],[14.21,37.06],[14.37,36.96],[14.49,36.78],[14.78,36.7],[15.02,36.7],[15.08,36.64],[15.16,36.68],[15.1,36.78],[15.16,36.91],[15.34,37.01],[15.19,37.19],[15.26,37.25],[15.11,37.32],[15.09,37.47],[15.18,37.57],[15.21,37.74],[15.59,38.24],[15.66,38.26],[15.55,38.31]],[[9.19,41.27],[9.12,41.25],[9.13,41.17],[9.01,41.15],[8.79,40.94],[8.5,40.83],[8.26,40.9],[8.26,41.01],[8.38,41.08],[8.3,41.13],[8.22,41.05],[8.19,40.87],[8.1,40.74],[8.17,40.67],[8.12,40.64],[8.15,40.55],[8.29,40.57],[8.38,40.42],[8.36,40.34],[8.45,40.28],[8.46,40.09],[8.36,40.04],[8.38,39.91],[8.43,39.85],[8.51,39.89],[8.53,39.84],[8.49,39.77],[8.44,39.78],[8.44,39.6],[8.36,39.47],[8.41,39.3],[8.35,39.23],[8.4,39.12],[8.36,39.13],[8.34,39.05],[8.41,38.95],[8.49,39.04],[8.55,39.03],[8.65,38.86],[8.74,38.91],[8.85,38.86],[9.02,38.97],[9.05,39.16],[9.22,39.21],[9.55,39.07],[9.64,39.3],[9.75,40.1],[9.67,40.13],[9.64,40.24],[9.79,40.38],[9.84,40.53],[9.67,40.8],[9.76,40.91],[9.58,40.93],[9.68,41.0],[9.54,41.04],[9.62,41.09],[9.52,41.17],[9.44,41.15],[9.19,41.27]]],"Poland":[[[18.34,54.85],[17.13,54.72],[16.95,54.62],[16.51,54.57],[16.02,54.28],[14.19,53.91],[14.46,53.27],[14.35,53.06],[14.14,52.97],[14.12,52.83],[14.64,52.57],[14.54,52.39],[14.58,52.28],[14.71,52.25],[14.67,52.14],[14.75,52.08],[14.6,51.82],[14.75,51.67],[14.73,51.54],[14.96,51.46],[15.03,51.29],[14.98,51.08],[14.82,50.87],[15.0,50.87],[14.98,51.01],[15.17,51.02],[15.28,50.98],[15.37,50.78],[15.82,50.75],[15.86,50.67],[15.99,50.68],[16.02,50.6],[16.1,50.66],[16.34,50.66],[16.44,50.58],[16.2,50.43],[16.36,50.38],[16.58,50.14],[16.7,50.1],[16.85,50.21],[17.03,50.23],[16.86,50.41],[16.89,50.45],[17.35,50.33],[17.35,50.26],[17.72,50.32],[17.76,50.21],[17.6,50.16],[17.83,49.99],[18.04,50.01],[18.03,50.07],[18.29,49.93],[18.57,49.92],[18.63,49.72],[18.81,49.68],[18.84,49.52],[18.97,49.5],[18.98,49.39],[19.19,49.41],[19.26,49.53],[19.47,49.61],[19.63,49.41],[19.79,49.41],[19.82,49.28],[19.76,49.21],[19.98,49.23],[20.09,49.18],[20.15,49.32],[20.43,49.42],[20.57,49.38],[20.74,49.42],[20.92,49.3],[21.12,49.44],[21.63,49.45],[21.79,49.36],[21.96,49.35],[22.03,49.23],[22.22,49.15],[22.89,49.01],[22.9,49.09],[22.72,49.17],[22.75,49.34],[22.65,49.53],[23.35,50.14],[23.78,50.4],[24.0,50.41],[24.09,50.65],[23.96,50.8],[24.14,50.87],[23.97,50.95],[23.86,51.15],[23.65,51.29],[23.7,51.4],[23.57,51.54],[23.53,51.72],[23.64,51.81],[23.61,51.92],[23.69,51.99],[23.65,52.08],[23.51,52.17],[23.2,52.23],[23.18,52.28],[23.45,52.54],[23.94,52.71],[23.94,52.96],[23.87,53.09],[23.92,53.16],[23.82,53.24],[23.55,53.77],[23.49,54.15],[22.89,54.41],[21.52,54.33],[19.64,54.46],[19.01,54.38],[18.63,54.47],[18.45,54.74],[18.8,54.57],[18.86,54.6],[18.34,54.85]]],"France":[[[2.54,51.1],[1.57,50.91],[1.41,50.12],[0.14,49.71],[0,49.36],[-1.1,49.41],[-1.25,49.72],[-1.98,49.74],[-1.88,49.38],[-1.64,49.18],[-1.55,48.66],[-2.43,48.69],[-2.71,48.57],[-2.98,48.89],[-3.42,48.91],[-3.65,48.72],[-4.01,48.78],[-4.83,48.52],[-4.62,48.17],[-4.35,48.18],[-4.77,48.08],[-4.43,47.78],[-3.68,47.75],[-3.13,47.46],[-2.54,47.49],[-2.56,47.26],[-2.05,47.04],[-2.12,46.94],[-2.33,47.03],[-1.85,46.5],[-1.21,46.23],[-1.6,46.25],[-1.11,46.03],[-1.21,46.02],[-1.16,45.88],[-1.44,46.05],[-1.17,45.49],[-1.27,44.5],[-1.46,43.65],[-1.79,43.37],[-1.38,43.25],[-1.44,43.05],[-1.27,43.12],[-0.57,42.78],[-0.31,42.84],[0.0,42.69],[0.67,42.69],[0.71,42.86],[1.74,42.62],[1.73,42.49],[2.02,42.35],[2.26,42.44],[2.67,42.34],[3.19,42.44],[3.1,42.79],[3.29,43.19],[4.05,43.52],[6.19,43.03],[6.7,43.18],[6.75,43.39],[7.46,43.72],[7.7,44.04],[7.68,44.18],[7.36,44.12],[6.89,44.36],[6.85,44.53],[7.08,44.68],[6.63,45.11],[7.07,45.21],[7.18,45.4],[6.81,45.73],[7.04,45.92],[6.79,46.15],[6.82,46.43],[6.52,46.46],[6.25,46.36],[6.31,46.24],[6.15,46.15],[5.96,46.2],[6.12,46.25],[6.11,46.58],[6.45,46.78],[6.43,46.93],[7.06,47.33],[6.88,47.36],[6.99,47.49],[7.4,47.44],[7.58,47.58],[7.58,48.12],[7.84,48.64],[8.24,48.97],[7.45,49.18],[6.74,49.16],[6.56,49.42],[6.24,49.51],[5.47,49.49],[5.27,49.69],[4.85,49.79],[4.83,50.16],[4.69,49.98],[4.14,49.97],[4.22,50.26],[3.72,50.3],[3.6,50.49],[3.28,50.53],[3.15,50.77],[2.83,50.71],[2.61,50.85],[2.54,51.1]],[[-53.87,5.77],[-54.48,4.91],[-54.36,4.03],[-53.98,3.6],[-54.19,3.21],[-54.2,2.79],[-54.6,2.34],[-54.1,2.11],[-53.75,2.38],[-52.95,2.18],[-52.57,2.52],[-52.36,3.13],[-51.62,4.23],[-51.78,4.64],[-52.86,5.42],[-53.87,5.77]]],"Switzerland":[[[8.56,47.8],[8.41,47.67],[8.61,47.67],[8.58,47.6],[7.59,47.59],[7.25,47.42],[6.99,47.49],[6.88,47.36],[7.06,47.33],[6.43,46.93],[6.45,46.78],[6.11,46.58],[6.07,46.42],[6.17,46.37],[5.96,46.13],[6.29,46.22],[6.22,46.31],[6.33,46.4],[6.68,46.45],[6.82,46.43],[6.8,46.14],[7.11,45.86],[7.55,45.99],[7.87,45.92],[8.15,46.14],[8.08,46.26],[8.44,46.46],[8.44,46.25],[8.85,46.07],[8.78,45.99],[9.03,45.82],[9.09,45.9],[9.01,46.03],[9.25,46.23],[9.28,46.5],[9.46,46.51],[9.46,46.38],[9.63,46.29],[9.95,46.38],[10.07,46.22],[10.18,46.25],[10.1,46.33],[10.16,46.42],[10.04,46.44],[10.1,46.6],[10.48,46.55],[10.38,46.69],[10.49,46.94],[10.37,46.99],[10.1,46.85],[9.87,46.93],[9.86,47.02],[9.48,47.05],[9.66,47.45],[9.26,47.66],[8.9,47.65],[8.56,47.8]]],"Austria":[[[15.07,49.02],[14.97,48.77],[14.81,48.78],[14.71,48.59],[14.08,48.6],[13.84,48.77],[13.73,48.51],[13.51,48.59],[13.34,48.33],[12.77,48.13],[13.0,47.85],[12.91,47.72],[13.09,47.68],[13.01,47.47],[12.74,47.69],[12.5,47.63],[12.27,47.74],[12.16,47.7],[12.2,47.61],[11.64,47.59],[11.24,47.39],[10.43,47.58],[10.48,47.43],[10.19,47.27],[10.23,47.38],[10.09,47.36],[9.78,47.59],[9.56,47.5],[9.68,47.39],[9.53,47.27],[9.61,47.06],[10.1,46.85],[10.37,46.99],[10.47,46.85],[11.03,46.77],[11.19,46.97],[12.19,47.09],[12.12,46.99],[12.4,46.7],[14.57,46.38],[15.02,46.64],[16.04,46.66],[16.0,46.82],[16.5,47.01],[16.42,47.35],[16.7,47.54],[16.44,47.69],[17.08,47.71],[17.02,47.86],[17.16,48.01],[16.83,48.38],[16.92,48.68],[16.54,48.81],[16.13,48.74],[15.07,49.02]]],"Germany":[[[8.65,54.91],[8.59,54.81],[8.88,54.43],[8.6,54.4],[8.54,54.27],[8.8,54.25],[8.88,53.89],[8.56,53.88],[8.49,53.57],[7.99,53.73],[7.1,53.62],[6.98,53.39],[7.2,53.31],[7.21,53.01],[7.05,52.65],[6.68,52.55],[6.99,52.47],[7.07,52.24],[6.7,52.07],[6.83,52.0],[6.73,51.9],[5.94,51.82],[6.23,51.36],[6.07,51.24],[6.18,51.16],[5.87,51.05],[6.09,50.92],[5.97,50.8],[6.27,50.62],[6.18,50.53],[6.41,50.33],[6.11,50.06],[6.53,49.8],[6.37,49.47],[6.74,49.16],[7.45,49.18],[8.24,48.97],[7.84,48.64],[7.58,48.12],[7.51,47.7],[7.67,47.54],[8.58,47.6],[8.41,47.67],[8.56,47.8],[9.56,47.5],[9.8,47.6],[10.23,47.38],[10.19,47.27],[10.48,47.43],[10.43,47.58],[11.24,47.39],[11.64,47.59],[12.2,47.61],[12.27,47.74],[12.74,47.69],[13.01,47.47],[13.09,47.68],[12.91,47.72],[13.0,47.85],[12.75,48.11],[13.34,48.33],[13.51,48.59],[13.73,48.51],[13.84,48.77],[12.66,49.43],[12.4,49.76],[12.55,49.92],[12.21,50.1],[12.1,50.32],[12.34,50.17],[12.51,50.4],[12.95,50.4],[13.37,50.65],[14.38,50.9],[14.31,51.05],[14.8,50.82],[14.98,51.08],[14.96,51.46],[14.73,51.54],[14.6,51.82],[14.75,52.08],[14.54,52.39],[14.64,52.57],[14.12,52.83],[14.46,53.27],[14.24,53.94],[13.83,54.18],[13.37,54.21],[13.79,54.33],[13.59,54.45],[13.7,54.56],[13.44,54.59],[13.45,54.69],[13.03,54.46],[12.54,54.5],[12.15,54.23],[11.28,53.96],[10.8,54.02],[11.11,54.19],[11.1,54.33],[11.33,54.38],[11.26,54.5],[11.06,54.55],[11.06,54.39],[10.71,54.32],[9.98,54.49],[10.05,54.7],[9.9,54.81],[8.65,54.91]]],"Czechia":[[[14.31,51.05],[14.26,50.99],[14.38,50.9],[13.56,50.71],[13.47,50.6],[13.37,50.65],[12.95,50.4],[12.51,50.4],[12.34,50.17],[12.1,50.32],[12.21,50.1],[12.55,49.92],[12.4,49.76],[12.66,49.43],[13.03,49.31],[14.08,48.6],[14.71,48.59],[14.81,48.78],[14.97,48.77],[15.07,49.02],[16.13,48.74],[16.54,48.81],[16.9,48.72],[16.94,48.62],[17.2,48.88],[17.53,48.81],[17.89,48.93],[18.09,49.06],[18.19,49.29],[18.55,49.5],[18.85,49.52],[18.81,49.68],[18.63,49.72],[18.57,49.92],[18.03,50.07],[17.77,50.02],[17.6,50.16],[17.76,50.21],[17.72,50.32],[17.35,50.26],[16.89,50.45],[17.03,50.23],[16.7,50.1],[16.2,50.43],[16.44,50.58],[16.34,50.66],[16.02,50.6],[15.82,50.75],[15.37,50.78],[15.17,51.02],[14.98,51.01],[15.0,50.87],[14.72,50.82],[14.57,51.01],[14.31,51.05]]],"Slovakia":[[[19.45,49.61],[19.15,49.4],[18.98,49.39],[18.94,49.52],[18.55,49.5],[18.19,49.29],[18.09,49.06],[17.89,48.93],[17.53,48.81],[17.2,48.88],[16.83,48.38],[17.08,48.03],[17.71,47.76],[18.64,47.76],[18.85,47.82],[18.76,47.87],[18.82,48.04],[19.46,48.08],[19.63,48.25],[19.94,48.13],[20.32,48.27],[20.54,48.54],[21.12,48.49],[21.44,48.59],[21.72,48.35],[22.14,48.38],[22.17,48.58],[22.35,48.69],[22.56,49.09],[21.63,49.45],[21.12,49.44],[20.92,49.3],[20.74,49.42],[20.43,49.42],[20.15,49.32],[20.09,49.18],[19.79,49.2],[19.79,49.41],[19.63,49.41],[19.45,49.61]]],"Slovenia":[[[16.23,46.87],[16.0,46.82],[16.04,46.66],[15.83,46.72],[15.47,46.62],[15.02,46.64],[14.57,46.38],[13.71,46.52],[13.69,46.44],[13.37,46.29],[13.41,46.22],[13.67,46.17],[13.48,46.01],[13.64,45.99],[13.6,45.81],[13.92,45.63],[13.55,45.5],[13.88,45.43],[14.0,45.52],[14.32,45.47],[14.5,45.55],[14.57,45.68],[14.82,45.46],[14.92,45.53],[15.16,45.42],[15.35,45.45],[15.28,45.61],[15.4,45.65],[15.26,45.72],[15.71,45.85],[15.72,46.04],[15.6,46.15],[15.64,46.21],[16.02,46.31],[16.06,46.4],[16.3,46.38],[16.25,46.5],[16.37,46.55],[16.61,46.47],[16.39,46.64],[16.35,46.83],[16.23,46.87]]],"Croatia":[[[16.37,46.55],[16.25,46.5],[16.3,46.38],[16.06,46.4],[16.02,46.31],[15.64,46.21],[15.71,45.85],[15.26,45.72],[15.4,45.65],[15.28,45.61],[15.35,45.45],[14.92,45.53],[14.82,45.46],[14.57,45.68],[14.32,45.47],[14.0,45.52],[13.88,45.43],[13.51,45.51],[13.61,45.04],[13.95,44.76],[14.16,44.97],[14.33,45.35],[14.56,45.27],[14.83,45.1],[14.97,44.57],[15.54,44.25],[15.27,44.34],[15.29,44.25],[15.19,44.31],[15.1,44.27],[15.13,44.2],[15.6,43.77],[15.84,43.72],[15.92,43.52],[16.43,43.54],[16.38,43.51],[16.88,43.39],[17.53,42.93],[17.0,43.0],[17.82,42.8],[18.54,42.39],[18.42,42.57],[17.83,42.91],[17.54,42.93],[17.71,42.97],[17.34,43.26],[17.28,43.47],[17.01,43.57],[16.32,44.12],[16.01,44.58],[16.06,44.62],[15.73,44.83],[15.79,44.85],[15.77,45.17],[15.98,45.23],[16.31,45.0],[16.51,45.22],[16.82,45.18],[16.93,45.28],[17.18,45.15],[17.84,45.05],[18.01,45.15],[18.67,45.09],[18.8,44.99],[18.77,44.9],[18.98,44.85],[19.15,44.95],[19.05,44.98],[19.09,45.14],[19.44,45.19],[18.99,45.36],[19.0,45.49],[19.1,45.5],[18.88,45.57],[18.98,45.71],[18.85,45.77],[18.92,45.78],[18.85,45.81],[18.91,45.92],[18.66,45.92],[18.45,45.74],[17.86,45.76],[17.57,45.94],[17.35,45.94],[16.87,46.35],[16.37,46.55]]]};
+  var S=document.getElementById('map'), LIST=document.getElementById('list');
+  var VBW=1000, VBH=720;
+  var K=55, COSM=Math.cos(47.5*Math.PI/180);
+  function proj(lon,lat){return [lon*K*COSM, -lat*K];}
+  function unproj(x,y){return [x/(K*COSM), -y/K];}
+  var tx=0,ty=0,s=1; // group transform (viewBox units)
+  var viewG, geomG, routeG, badgeG, pinG, geo=null;
+  var LS='trip2027_planner_v15_drive';
+
+  var SKEY='trip2027_start2';
+  var START='2027-03-21';
+  try{var _s=localStorage.getItem(SKEY);if(_s)START=_s;}catch(e){}
+  var DEFAULT=[
+    {name:'바르샤바 (IN)',nights:1,lon:21.01,lat:52.23,mode:'flight',flight:'서울→바르샤바 · LO98 08:40→13:45 (비즈·직항)',stay:'코트야드 바르샤바 에어포트 · 쇼팽 공항 옆 · 도착 1박 → 다음날 로마행',link:'https://kr.hotels.com/ho215962/',fly:'https://www.lot.com/'},
+    {name:'로마',nights:2,lon:12.50,lat:41.90,mode:'flight',flight:'바르샤바 – 로마 · LO301 08:15→10:45 · 직항',stay:'아데쏘 호텔 · 노멘타노 · 공항 FL1 – 티부르티나 · 출발 시 역 옆 헤르츠',link:'https://kr.hotels.com/ho2831051744/',rent:'https://www.hertz.com/us/en/location/italy/rome/romc64',fly:'https://www.lot.com/'},
+    {name:'마테라',nights:1,lon:16.61,lat:40.67,mode:'car',drive:'로마→마테라 운전 5h20 (441km) + 휴게 1h = 약 6h20',stay:'마세리아 산타 루치아 · 마테라',link:'https://kr.hotels.com/ho1076971968/',map:'https://www.google.com/maps/dir/?api=1&origin=Hertz+Roma+Tiburtina,+Circonvallazione+Nomentana+532,+Roma&destination=Masseria+Santa+Lucia,+Matera'},
+    {name:'풀리아·바리',nights:2,lon:16.87,lat:41.13,mode:'car',drive:'마테라→바리 운전 1h (65km)'},
+    {name:'페스카라',nights:1,lon:14.21,lat:42.46,mode:'car',drive:'바리→페스카라 운전 3h50 (346km) + 휴게 30m = 약 4h20'},
+    {name:'키안티 · 팔라초 스콰르찰루피',nights:2,lon:11.2878,lat:43.4688,mode:'car',drive:'페스카라→키안티 운전 약 4h30 + 휴게 30m = 약 5h',stay:'팔라초 스콰르찰루피 (La Castellina) · 카스텔리나 인 키안티 · 3/28 15:00 → 3/30 11:00 (2박) · 예약번호 73618575726803',link:'https://kr.hotels.com/trips/egti-QL3-IF4-WL92?source=tripList',map:'https://www.google.com/maps/search/?api=1&query=Hotel%20Palazzo%20Squarcialupi&query_place_id=ChIJG2Pdkno0KhMRrhtC7sdU6dM'},
+    {name:'피렌체 · 스타호텔 투스카니',nights:2,lon:11.2238,lat:43.7916,mode:'car',drive:'키안티→피렌체 운전 50m',stay:'스타호텔 투스카니 · 피렌체 (노볼리 · 공항·트램 근처) · 3/30 15:00 → 4/1 12:00 (2박) · 예약번호 73618583057069',link:'https://kr.hotels.com/trips/egti-QL3-IF4-WL92?source=tripList',map:'https://www.google.com/maps/search/?api=1&query=Starhotels%20Tuscany&query_place_id=ChIJ71QOKupWKhMRnqCy5EEpvu4'},
+    {name:'볼로냐',nights:1,lon:11.34,lat:44.49,mode:'car',drive:'피렌체→볼로냐 운전 1h15'},
+    {name:'파르마',nights:2,lon:10.33,lat:44.80,mode:'car',drive:'볼로냐→파르마 운전 1h'},
+    {name:'밀라노',nights:1,lon:9.19,lat:45.46,mode:'car',drive:'파르마→밀라노 운전 1h30'},
+    {name:'크라쿠프',nights:2,lon:19.94,lat:50.06,mode:'flight',flight:'밀라노→크라쿠프 · 위즈 W62067 19:18→21:13 (이코노미·직항)'},
+    {name:'자코파네 (외딴마을)',nights:1,lon:19.95,lat:49.30,mode:'car',drive:'크라쿠프→자코파네 운전 약 2h'},
+    {name:'브로츠와프 (OUT·귀국)',nights:1,lon:17.04,lat:51.11,mode:'car',flight:'브로츠와프→서울 · LO2005 16:45→익일10:55 (비즈·직항·귀국)',drive:'자코파네→브로츠와프 운전 약 5h (369km) + 휴게 1h = 약 6h',link:'https://www.lot.com/'}
+  ];
+  var stops=[];
+  function clone(a){return JSON.parse(JSON.stringify(a));}
+  function load(){
+    try{var r=localStorage.getItem(LS); if(r){stops=JSON.parse(r); migrate(); return;}}catch(e){}
+    stops=clone(DEFAULT); migrate();
+  }
+  function defaultLink(st){
+    var c=countryOf(st.lon,st.lat), m=st.mode||'car';
+    if(m==='train') return c==='pl'?'https://www.intercity.pl/en/':'https://www.trenitalia.com/en.html';
+    return '';
+  }
+  function migrate(){var rm=['https://www.sixt.com','https://www.ryanair.com','https://www.wizzair.com'];
+    stops.forEach(function(st,i){if(!st.mode)st.mode=(i===0?'flight':'car');
+      if(typeof st.link==='string'&&rm.indexOf(st.link)>=0)st.link='';
+      if(st.link===undefined)st.link=defaultLink(st);});
+    stops.forEach(function(st){if(!st.name)return;
+      if(st.name.indexOf('바르샤바')===0){st.stay='코트야드 바르샤바 에어포트 · 쇼팽 공항 옆 · 도착 1박 → 다음날 로마행';if(st.link==='https://www.lot.com/'||!st.link)st.link='https://kr.hotels.com/ho215962/';if(st.fly===undefined)st.fly='https://www.lot.com/';}
+      else if(st.name.indexOf('로마')===0){st.flight='바르샤바 – 로마 · LO301 08:15→10:45 · 직항';st.stay='아데쏘 호텔 · 노멘타노 · 공항 FL1 – 티부르티나 · 출발 시 역 옆 헤르츠';if(st.fly===undefined)st.fly='https://www.lot.com/';}
+      else if(st.name.indexOf('마테라')===0){st.stay='마세리아 산타 루치아 · 마테라';if(!st.link)st.link='https://kr.hotels.com/ho1076971968/';if(st.map===undefined)st.map='https://www.google.com/maps/dir/?api=1&origin=Hertz+Roma+Tiburtina,+Circonvallazione+Nomentana+532,+Roma&destination=Masseria+Santa+Lucia,+Matera';}});
+    var LK={'로마':'https://kr.hotels.com/ho2831051744/','브로츠와프':'https://www.lot.com/'};
+    stops.forEach(function(st){if(!st.name)return;for(var k in LK){if(st.name.indexOf(k)===0&&!st.link){st.link=LK[k];break;}}});
+    stops.forEach(function(st){if(st.link==='https://www.booking.com/hotel/it/adesso-roma.html')st.link='https://kr.hotels.com/ho2831051744/';});
+    stops.forEach(function(st){if(st.name&&st.name.indexOf('로마')===0&&st.rent===undefined)st.rent='https://www.hertz.com/us/en/location/italy/rome/romc64';});}
+  var saveT;
+  function save(){
+    flashSaved();
+    try{localStorage.setItem(LS,JSON.stringify(stops));}catch(e){}
+  }
+  function flashSaved(){var el=document.getElementById('saved');el.textContent='저장됨 ✓';el.style.opacity='1';
+    clearTimeout(saveT);saveT=setTimeout(function(){el.style.opacity='.5';},1200);}
+
+  function countryOf(lon,lat){
+    if(lon>=6.5&&lon<=18.7&&lat>=36.4&&lat<=47.2) return 'it';
+    if(lon>=14&&lon<=24.3&&lat>=48.8&&lat<=55.1) return 'pl';
+    return 'other';
+  }
+  function colorOf(c){return c==='it'?cssv('--it'):c==='pl'?cssv('--pl'):cssv('--muted');}
+  function cssv(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+  function el(tag,a){var e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(var k in a)e.setAttribute(k,a[k]);return e;}
+
+  function applyTransform(){viewG.setAttribute('transform','translate('+tx+','+ty+') scale('+s+')');updatePinScale();updateBadgeScale();}
+  function updatePinScale(){
+    var inv=1/s;
+    var ps=pinG.querySelectorAll('.pin');
+    ps.forEach(function(g){
+      var bx=+g.getAttribute('data-bx'),by=+g.getAttribute('data-by');
+      g.setAttribute('transform','translate('+bx+','+by+') scale('+inv+')');
+    });
+  }
+  // client coords -> base (group-local) coords
+  function clientToBase(cx,cy){
+    var pt=S.createSVGPoint();pt.x=cx;pt.y=cy;
+    var m=viewG.getScreenCTM();if(!m)return null;
+    var p=pt.matrixTransform(m.inverse());return [p.x,p.y];
+  }
+
+  function buildBaseMap(){
+    geomG.innerHTML='';
+    if(!geo)return;
+    // sea background rect (large, in base coords won't matter; use a big one)
+    Object.keys(geo).forEach(function(name){
+      var main=(name==='Italy'||name==='Poland');
+      var rings=geo[name];
+      var mc=(name==='Italy')?'#e2452c':(name==='Poland')?'#e8a81c':null;
+      rings.forEach(function(ring){
+        var d='M';
+        ring.forEach(function(p,i){var b=proj(p[0],p[1]);d+=(i?'L':'')+b[0].toFixed(1)+','+b[1].toFixed(1);});
+        d+='Z';
+        if(main){
+          geomG.appendChild(el('path',{d:d,fill:mc,'fill-opacity':'0.22',
+            stroke:mc,'stroke-width':2.6,'vector-effect':'non-scaling-stroke',
+            opacity:1,'stroke-linejoin':'round'}));
+        }else{
+          geomG.appendChild(el('path',{d:d,fill:cssv('--land2'),
+            stroke:cssv('--border-land'),'stroke-width':0.8,'vector-effect':'non-scaling-stroke',
+            opacity:.7,'stroke-linejoin':'round'}));
+        }
+      });
+      // country label at centroid-ish (use first ring avg)
+      if(main||name==='France'||name==='Germany'||name==='Austria'||name==='Croatia'){
+        var r=rings[0],sx=0,sy=0;r.forEach(function(p){sx+=p[0];sy+=p[1];});
+        var b=proj(sx/r.length,sy/r.length);
+        var t=el('text',{x:b[0],y:b[1],'text-anchor':'middle',fill:main?mc:cssv('--muted'),
+          'font-size':main?'18':'12','font-weight':'700','opacity':main?'.7':'.3','vector-effect':'non-scaling-stroke','font-family':'Noto Serif KR,serif'});
+        t.textContent=(name==='Italy'?'ITALIA':name==='Poland'?'POLSKA':name.toUpperCase());
+        t.setAttribute('style','font-size:'+(main?18:12)+'px');
+        geomG.appendChild(t);
+      }
+    });
+  }
+
+  var MODEICON={car:'🚗',train:'🚆',flight:'✈'};
+  function renderRoute(){
+    routeG.innerHTML='';badgeG.innerHTML='';
+    for(var i=0;i<stops.length-1;i++){
+      var a=stops[i],b=stops[i+1];
+      var m=b.mode||'car';
+      var cb=countryOf(b.lon,b.lat);
+      var pa=proj(a.lon,a.lat),pb=proj(b.lon,b.lat);
+      var col=(m==='flight')?cssv('--muted'):colorOf(cb);
+      var at={x1:pa[0],y1:pa[1],x2:pb[0],y2:pb[1],stroke:col,'stroke-width':(m==='flight')?2:3,
+        'stroke-linecap':'round','vector-effect':'non-scaling-stroke','opacity':.9};
+      if(m==='flight')at['stroke-dasharray']='8 7';
+      else if(m==='train')at['stroke-dasharray']='1 7';
+      routeG.appendChild(el('line',at));
+      var mx=(pa[0]+pb[0])/2,my=(pa[1]+pb[1])/2;
+      var bg=el('g',{'class':'mbadge','data-i':(i+1),'data-bx':mx,'data-by':my});
+      bg.setAttribute('style','cursor:pointer');
+      bg.appendChild(el('circle',{r:11,cx:0,cy:0,fill:cssv('--surface'),stroke:col,'stroke-width':1.5}));
+      var ic=el('text',{x:0,y:1,'text-anchor':'middle','dominant-baseline':'central','font-size':'11'});
+      ic.textContent=MODEICON[m]||'🚗';bg.appendChild(ic);
+      badgeG.appendChild(bg);
+    }
+    updateBadgeScale();
+  }
+  function updateBadgeScale(){if(!badgeG)return;var inv=1/s;
+    badgeG.querySelectorAll('.mbadge').forEach(function(g){
+      g.setAttribute('transform','translate('+g.getAttribute('data-bx')+','+g.getAttribute('data-by')+') scale('+inv+')');});}
+  function cycleMode(i){var order=['car','train','flight'];var cur=stops[i].mode||'car';var old=defaultLink(stops[i]);
+    stops[i].mode=order[(order.indexOf(cur)+1)%3];
+    if(!stops[i].link||stops[i].link===old)stops[i].link=defaultLink(stops[i]);
+    renderRoute();renderList();save();}
+
+  function renderPins(){
+    pinG.innerHTML='';
+    stops.forEach(function(st,i){
+      var c=countryOf(st.lon,st.lat);var col=colorOf(c);
+      var b=proj(st.lon,st.lat);
+      var g=el('g',{'class':'pin','data-i':i,'data-bx':b[0],'data-by':b[1]});
+      g.appendChild(el('circle',{r:16,fill:cssv('--surface'),cx:0,cy:0}));
+      g.appendChild(el('circle',{r:13,fill:col,cx:0,cy:0}));
+      var num=el('text',{x:0,y:0,'text-anchor':'middle','dominant-baseline':'central',fill:'#fff','font-size':'13','font-weight':'700','font-family':'Noto Serif KR,serif'});
+      num.textContent=(i+1);g.appendChild(num);
+      var lab=el('text',{x:0,y:30,'text-anchor':'middle','class':'pinlabel',fill:cssv('--fg'),stroke:cssv('--surface')});
+      lab.textContent=st.name;g.appendChild(lab);
+      pinG.appendChild(g);
+    });
+    updatePinScale();
+  }
+
+  function modeOpts(m){
+    m=m||'car';var o=[['car','🚗 자동차'],['train','🚆 기차'],['flight','✈ 비행']];
+    return o.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===m?' selected':'')+'>'+x[1]+'</option>';}).join('');
+  }
+  function stopDates(){
+    var d=new Date(START+'T00:00:00'),out=[];
+    stops.forEach(function(st){
+      var n=Math.max(0,+st.nights||0);
+      var first=new Date(d),last=new Date(d);last.setDate(last.getDate()+(n>0?n-1:0));
+      out.push({first:first,last:last,n:n});
+      d.setDate(d.getDate()+n);
+    });
+    return {list:out,end:d};
+  }
+  function fmtMD(x){return (x.getMonth()+1)+'/'+x.getDate();}
+  function dateLabel(info){
+    if(info.n<=0)return fmtMD(info.first)+' 경유';
+    if(info.n===1)return fmtMD(info.first);
+    return fmtMD(info.first)+'–'+fmtMD(info.last);
+  }
+  function refreshDates(){
+    var dl=stopDates();
+    var items=LIST.querySelectorAll('.item');
+    for(var k=0;k<items.length;k++){var s=items[k].querySelector('.dt');if(s&&dl.list[k])s.textContent='📅 '+dateLabel(dl.list[k]);}
+    var td=document.getElementById('tdates');
+    if(td&&dl.list.length)td.textContent='출발 '+fmtMD(dl.list[0].first)+' (ICN→바르샤바) · 귀국비행 '+fmtMD(dl.end)+' (브로츠와프→ICN)';
+    var rw=document.getElementById('retwarn');
+    if(rw){var dow=dl.end.getDay(),wn=['일','월','화','수','목','금','토'][dow];
+      if(dow===5){rw.textContent='✓ 귀국 '+fmtMD(dl.end)+'(금) · 브로츠와프 직항 요일 OK';rw.style.color='var(--new)';}
+      else{rw.textContent='⚠ 귀국 '+fmtMD(dl.end)+'('+wn+') · 브로츠와프 직항은 금요일만 (박수 조정 필요)';rw.style.color='var(--accent)';}
+    }
+  }
+  function renderList(){
+    LIST.innerHTML='';
+    var _dts=stopDates().list;
+    var tn=0;
+    stops.forEach(function(st,i){
+      tn+=(+st.nights||0);
+      var c=countryOf(st.lon,st.lat);
+      var item=document.createElement('div');item.className='item '+c;
+      var cname=c==='it'?'이탈리아':c==='pl'?'폴란드':'기타';
+      item.innerHTML='<div class="ord">'+(i+1)+'</div>'+
+        '<div class="fields"><div class="namerow"><span class="nd"><span class="dt" style="color:var(--pl);font-weight:700;font-size:.78rem;white-space:nowrap">📅 '+dateLabel(_dts[i])+'</span><input type="number" min="0" max="30" value="'+(+st.nights||0)+'" data-i="'+i+'" class="ng" title="숙박 박수"/><span class="bk">박</span></span><input type="text" value="" data-i="'+i+'" class="nm"/>'+(st.stay?'<span class="hn">🏨 '+st.stay.split(' · ')[0]+'</span>':'')+'</div>'+
+        '<div class="nrow"><select class="md" data-i="'+i+'">'+modeOpts(st.mode)+'</select> <span class="ctag" style="color:'+colorOf(c)+'">'+cname+'</span>'+(st.flight?' <span class="rt">✈ '+st.flight.split(' · ')[0]+'</span>':'')+(st.fly?' <a href="'+st.fly+'" target="_blank" rel="noopener" class="flychip">LOT ↗</a>':'')+(st.map?' <a href="'+st.map+'" target="_blank" rel="noopener" class="flychip">🗺️ 길찾기 ↗</a>':'')+'</div>'+        (st.stay?'<div class="lchips">'+(st.link?'<a href="'+st.link+'" target="_blank" rel="noopener" class="chip">🔗 호텔 ↗</a>':'')+(st.rent?'<a href="'+st.rent+'" target="_blank" rel="noopener" class="chip">🚗 렌트 ↗</a>':'')+'</div>':'<div class="lrow"><span class="ic">🔗</span><input class="lk" data-i="'+i+'" placeholder="예약 사이트 링크"/><a class="go" data-i="'+i+'" target="_blank" rel="noopener">열기 ↗</a></div>'+(st.rent!==undefined?'<div class="lrow"><span class="ic">🚗</span><input class="rk" data-i="'+i+'" placeholder="렌트(헤르츠) 링크"/><a class="rgo" data-i="'+i+'" target="_blank" rel="noopener">열기 ↗</a></div>':'')+(st.fly!==undefined?'<div class="lrow"><span class="ic">✈</span><input class="fk" data-i="'+i+'" placeholder="항공사 링크"/><a class="fgo" data-i="'+i+'" target="_blank" rel="noopener">열기 ↗</a></div>':''))+'</div>'+
+        '<div class="acts"><button data-i="'+i+'" class="up" title="위로">▲</button>'+
+        '<button data-i="'+i+'" class="down" title="아래로">▼</button>'+
+        '<button data-i="'+i+'" class="del" title="삭제">✕</button></div>';
+      LIST.appendChild(item);
+      item.querySelector('.nm').value=st.name;
+      var lkEl=item.querySelector('.lk'),goEl=item.querySelector('.go');
+      if(lkEl){lkEl.value=st.link||'';
+      if(st.link){goEl.href=st.link;goEl.style.display='';}else{goEl.style.display='none';}}
+      var rkEl=item.querySelector('.rk');
+      if(rkEl){var rgoEl=item.querySelector('.rgo');rkEl.value=st.rent||'';
+        if(st.rent){rgoEl.href=st.rent;rgoEl.style.display='';}else{rgoEl.style.display='none';}}
+      var fkEl=item.querySelector('.fk');
+      if(fkEl){var fgoEl=item.querySelector('.fgo');fkEl.value=st.fly||'';
+        if(st.fly){fgoEl.href=st.fly;fgoEl.style.display='';}else{fgoEl.style.display='none';}}
+    });
+    document.getElementById('tcount').textContent=stops.length;
+    document.getElementById('tnights').textContent=tn;
+    refreshDates();
+  }
+
+  function renderAll(){renderRoute();renderPins();renderList();}
+
+  // ---- interactions ----
+  var drag=null; // {type,i,moved,startC}
+  S.addEventListener('pointerdown',function(e){
+    var badge=e.target.closest('.mbadge');
+    var pin=e.target.closest('.pin');
+    S.setPointerCapture(e.pointerId);
+    if(badge){drag={type:'badge',i:+badge.getAttribute('data-i'),moved:false};}
+    else if(pin){
+      drag={type:'pin',i:+pin.getAttribute('data-i'),moved:false};
+      pin.classList.add('dragging');
+    }else{
+      drag={type:'pan',moved:false,lx:e.clientX,ly:e.clientY,sc:S.getScreenCTM()};
+      S.classList.add('grabbing');
+    }
+  });
+  S.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    if(drag.type==='badge'){drag.moved=true;return;}
+    if(drag.type==='pin'){
+      drag.moved=true;
+      var base=clientToBase(e.clientX,e.clientY);if(!base)return;
+      var ll=unproj(base[0],base[1]);
+      stops[drag.i].lon=Math.round(ll[0]*1000)/1000;
+      stops[drag.i].lat=Math.round(ll[1]*1000)/1000;
+      renderRoute();
+      var g=pinG.querySelector('.pin[data-i="'+drag.i+'"]');
+      if(g){g.setAttribute('data-bx',base[0]);g.setAttribute('data-by',base[1]);
+        g.setAttribute('transform','translate('+base[0]+','+base[1]+') scale('+(1/s)+')');
+        var lab=g.querySelector('.pinlabel');}
+    }else{
+      var dx=e.clientX-drag.lx, dy=e.clientY-drag.ly;
+      if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;
+      var sc=drag.sc||S.getScreenCTM();
+      tx+=dx/sc.a; ty+=dy/sc.d;
+      drag.lx=e.clientX;drag.ly=e.clientY;
+      applyTransform();
+    }
+  });
+  S.addEventListener('pointerup',function(e){
+    if(!drag)return;
+    if(drag.type==='badge'){
+      if(!drag.moved)cycleMode(drag.i);
+    }else if(drag.type==='pin'){
+      var g=pinG.querySelector('.pin.dragging');if(g)g.classList.remove('dragging');
+      if(drag.moved){renderList();save();}
+    }else{
+      S.classList.remove('grabbing');
+      if(!drag.moved){ // click empty -> add stop
+        var base=clientToBase(e.clientX,e.clientY);
+        if(base){var ll=unproj(base[0],base[1]);addStop(ll[0],ll[1]);}
+      }
+    }
+    drag=null;
+  });
+  S.addEventListener('wheel',function(e){
+    e.preventDefault();
+    var base=clientToBase(e.clientX,e.clientY);if(!base)return;
+    var f=e.deltaY<0?1.12:1/1.12;
+    var ns=Math.max(0.5,Math.min(6,s*f));f=ns/s;
+    tx=tx+s*base[0]*(1-f); ty=ty+s*base[1]*(1-f); s=ns;
+    applyTransform();
+  },{passive:false});
+
+  function addStop(lon,lat){
+    lon=Math.round(lon*1000)/1000;lat=Math.round(lat*1000)/1000;
+    var ns={name:'새 장소',nights:1,lon:lon,lat:lat,mode:'car'};ns.link=defaultLink(ns);stops.push(ns);
+    renderAll();save();
+    // focus the new name input
+    var inp=LIST.querySelector('.item:last-child .nm');if(inp){inp.focus();inp.select();}
+  }
+
+  // list events (delegated)
+  LIST.addEventListener('input',function(e){
+    var i=+e.target.getAttribute('data-i');
+    if(e.target.classList.contains('nm')){stops[i].name=e.target.value;
+      var g=pinG.querySelector('.pin[data-i="'+i+'"] .pinlabel');if(g)g.textContent=e.target.value;save();}
+    else if(e.target.classList.contains('ng')){stops[i].nights=Math.max(0,+e.target.value||0);
+      document.getElementById('tnights').textContent=stops.reduce(function(a,b){return a+(+b.nights||0);},0);refreshDates();save();}
+    else if(e.target.classList.contains('md')){var old=defaultLink(stops[i]);stops[i].mode=e.target.value;
+      if(!stops[i].link||stops[i].link===old)stops[i].link=defaultLink(stops[i]);renderRoute();renderList();save();}
+    else if(e.target.classList.contains('lk')){stops[i].link=e.target.value.trim();
+      var go=e.target.parentNode.querySelector('.go');
+      if(stops[i].link){go.href=stops[i].link;go.style.display='';}else{go.style.display='none';}save();}
+    else if(e.target.classList.contains('rk')){stops[i].rent=e.target.value.trim();
+      var rgo=e.target.parentNode.querySelector('.rgo');
+      if(stops[i].rent){rgo.href=stops[i].rent;rgo.style.display='';}else{rgo.style.display='none';}save();}
+    else if(e.target.classList.contains('fk')){stops[i].fly=e.target.value.trim();
+      var fgo=e.target.parentNode.querySelector('.fgo');
+      if(stops[i].fly){fgo.href=stops[i].fly;fgo.style.display='';}else{fgo.style.display='none';}save();}
+  });
+  LIST.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var i=+b.getAttribute('data-i');
+    if(b.classList.contains('up')&&i>0){var t=stops[i];stops[i]=stops[i-1];stops[i-1]=t;renderAll();save();}
+    else if(b.classList.contains('down')&&i<stops.length-1){var t=stops[i];stops[i]=stops[i+1];stops[i+1]=t;renderAll();save();}
+    else if(b.classList.contains('del')){stops.splice(i,1);renderAll();save();}
+  });
+
+  // toolbar
+  document.getElementById('add').addEventListener('click',function(){
+    // add at current view center
+    var base=clientToBase(S.getBoundingClientRect().left+S.clientWidth/2, S.getBoundingClientRect().top+S.clientHeight/2);
+    if(base){var ll=unproj(base[0],base[1]);addStop(ll[0],ll[1]);}
+  });
+  var resetArm=false,resetT;
+  document.getElementById('reset').addEventListener('click',function(){
+    var btn=this;
+    if(!resetArm){resetArm=true;btn.textContent='한 번 더 → 초기화';btn.style.background='var(--accent)';btn.style.color='#fff';
+      resetT=setTimeout(function(){resetArm=false;btn.textContent='초기화';btn.style.background='';btn.style.color='';},2600);return;}
+    clearTimeout(resetT);resetArm=false;btn.textContent='초기화';btn.style.background='';btn.style.color='';
+    stops=clone(DEFAULT);migrate();renderAll();save();fitView();
+  });
+  var MODENAME={car:'자동차',train:'기차',flight:'비행'};
+  document.getElementById('exp').addEventListener('click',function(){
+    var lines=['[2027 봄 여행 동선 — 내 편집본]'];
+    stops.forEach(function(st,i){lines.push((i+1)+'. '+st.name+' · '+(+st.nights||0)+'박 · '+(MODEICON[st.mode||'car'])+' '+MODENAME[st.mode||'car']);});
+    lines.push('— 총 '+stops.length+'곳 · 숙박 '+stops.reduce(function(a,b){return a+(+b.nights||0);},0)+'박');
+    var txt=lines.join('\n');var btn=this;
+    function ok(){btn.textContent='복사됨 ✓';setTimeout(function(){btn.textContent='📋 복사';},1800);}
+    function fb(){var box=document.getElementById('exportbox');box.value=txt;box.hidden=false;box.focus();box.select();btn.textContent='아래 복사';setTimeout(function(){btn.textContent='📋 복사';},1800);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok).catch(fb);}
+    else{try{var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var r=document.execCommand('copy');document.body.removeChild(ta);r?ok():fb();}catch(e){fb();}}
+  });
+  document.getElementById('zin').addEventListener('click',function(){zoomCenter(1.25);});
+  document.getElementById('zout').addEventListener('click',function(){zoomCenter(1/1.25);});
+  document.getElementById('fit').addEventListener('click',fitView);
+  (function(){var sd=document.getElementById('startdate');if(!sd)return;sd.value=START;
+    sd.addEventListener('change',function(){if(!sd.value)return;START=sd.value;
+      try{localStorage.setItem(SKEY,START);}catch(e){}renderList();});})();
+  function zoomCenter(f){
+    var cx=S.getBoundingClientRect().left+S.clientWidth/2,cy=S.getBoundingClientRect().top+S.clientHeight/2;
+    var base=clientToBase(cx,cy);if(!base)return;
+    var ns=Math.max(0.5,Math.min(6,s*f));f=ns/s;
+    tx=tx+s*base[0]*(1-f);ty=ty+s*base[1]*(1-f);s=ns;applyTransform();
+  }
+  function fitView(){
+    // fit region lon 6.5..22.6, lat 40..54
+    var c1=proj(6.5,54),c2=proj(22.6,40);
+    var bx0=Math.min(c1[0],c2[0]),bx1=Math.max(c1[0],c2[0]);
+    var by0=Math.min(c1[1],c2[1]),by1=Math.max(c1[1],c2[1]);
+    var bw=bx1-bx0,bh=by1-by0;
+    s=Math.min(VBW*0.94/bw, VBH*0.94/bh);
+    tx=VBW/2 - s*(bx0+bx1)/2; ty=VBH/2 - s*(by0+by1)/2;
+    applyTransform();
+  }
+
+  // ---- boot ----
+  function buildLayers(){
+    S.innerHTML='';
+    S.appendChild(el('rect',{x:-100000,y:-100000,width:200000,height:200000,fill:cssv('--sea')}));
+    viewG=el('g',{id:'view'});S.appendChild(viewG);
+    geomG=el('g',{});viewG.appendChild(geomG);
+    routeG=el('g',{});viewG.appendChild(routeG);
+    badgeG=el('g',{});viewG.appendChild(badgeG);
+    pinG=el('g',{});viewG.appendChild(pinG);
+  }
+  load();
+  buildLayers();
+  geo=GEO_EMBED;buildBaseMap();renderAll();fitView();
+})();
+</script>
+
+</body></html>
