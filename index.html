@@ -175,14 +175,14 @@ footer{color:var(--muted);font-size:.74rem;text-align:center;padding:10px 0 28px
   function unproj(x,y){return [x/(K*COSM), -y/K];}
   var tx=0,ty=0,s=1; // group transform (viewBox units)
   var viewG, geomG, routeG, badgeG, pinG, geo=null;
-  var LS='trip2027_planner_v15_drive';
+  var LS='trip2027_planner_v16_drive';
 
   var SKEY='trip2027_start2';
   var START='2027-03-21';
   try{var _s=localStorage.getItem(SKEY);if(_s)START=_s;}catch(e){}
   var DEFAULT=[
     {name:'바르샤바 (IN)',nights:1,lon:21.01,lat:52.23,mode:'flight',flight:'서울→바르샤바 · LO98 08:40→13:45 (비즈·직항)',stay:'코트야드 바르샤바 에어포트 · 쇼팽 공항 옆 · 도착 1박 → 다음날 로마행',link:'https://kr.hotels.com/ho215962/',fly:'https://www.lot.com/'},
-    {name:'로마',nights:2,lon:12.50,lat:41.90,mode:'flight',flight:'바르샤바 – 로마 · LO301 08:15→10:45 · 직항',stay:'아데쏘 호텔 · 노멘타노 · 공항 FL1 – 티부르티나 · 출발 시 역 옆 헤르츠',link:'https://kr.hotels.com/ho2831051744/',rent:'https://www.hertz.com/us/en/location/italy/rome/romc64',fly:'https://www.lot.com/'},
+    {name:'로마',nights:2,lon:12.50,lat:41.90,mode:'flight',flight:'바르샤바 – 로마 · LO301 08:15→10:45 · 직항',stay:'아데쏘 호텔 · 노멘타노 · 공항 FL1 – 티부르티나 · 출발 시 숙소 옆 헤르츠(노멘타나 516)에서 3/24 11:00 픽업',link:'https://kr.hotels.com/ho2831051744/',rent:'https://www.google.com/maps/search/?api=1&query=Hertz%20Circonvallazione%20Nomentana%20516%20Roma&query_place_id=ChIJIeu1bX1hLxMRoWRCsAB5b28',fly:'https://www.lot.com/'},
     {name:'마테라',nights:1,lon:16.61,lat:40.67,mode:'car',drive:'로마→마테라 운전 5h20 (441km) + 휴게 1h = 약 6h20',stay:'마세리아 산타 루치아 · 마테라',link:'https://kr.hotels.com/ho1076971968/',map:'https://www.google.com/maps/dir/?api=1&origin=Hertz+Roma+Tiburtina,+Circonvallazione+Nomentana+532,+Roma&destination=Masseria+Santa+Lucia,+Matera'},
     {name:'풀리아·바리',nights:2,lon:16.87,lat:41.13,mode:'car',drive:'마테라→바리 운전 1h (65km)'},
     {name:'페스카라',nights:1,lon:14.21,lat:42.46,mode:'car',drive:'바리→페스카라 운전 3h50 (346km) + 휴게 30m = 약 4h20'},
@@ -190,7 +190,7 @@ footer{color:var(--muted);font-size:.74rem;text-align:center;padding:10px 0 28px
     {name:'피렌체',nights:2,lon:11.2238,lat:43.7916,mode:'car',drive:'키안티→피렌체 운전 50m',stay:'스타호텔 투스카니 (Starhotels Tuscany) · 피렌체 (노볼리 · 공항·트램 근처) · 3/30 15:00 → 4/1 12:00 (2박) · 예약번호 73618583057069',link:'https://www.google.com/maps/search/?api=1&query=Starhotels%20Tuscany%20Firenze&query_place_id=ChIJ71QOKupWKhMRnqCy5EEpvu4',map:'https://www.google.com/maps/dir/?api=1&origin=Hotel%20Palazzo%20Squarcialupi%2C%20Castellina%20in%20Chianti&destination=Starhotels%20Tuscany%2C%20Firenze&destination_place_id=ChIJ71QOKupWKhMRnqCy5EEpvu4'},
     {name:'볼로냐',nights:1,lon:11.34,lat:44.49,mode:'car',drive:'피렌체→볼로냐 운전 1h15'},
     {name:'파르마',nights:2,lon:10.33,lat:44.80,mode:'car',drive:'볼로냐→파르마 운전 1h'},
-    {name:'밀라노',nights:1,lon:9.19,lat:45.46,mode:'car',drive:'파르마→밀라노 운전 1h30'},
+    {name:'밀라노',nights:1,lon:9.19,lat:45.46,mode:'car',drive:'파르마→밀라노 운전 1h30',stay:'밀라노 시내 숙박 (호텔 미정) · 리나테 공항 렌터카 반납 · 다음날 말펜사(MXP)서 폴란드행',rent:'https://www.google.com/maps/search/?api=1&query=Hertz%20Milano%20Linate%20Forlanini%2086&query_place_id=ChIJd0BzIqvIhkcR6vfXt1r6cTQ'},
     {name:'크라쿠프',nights:2,lon:19.94,lat:50.06,mode:'flight',flight:'밀라노→크라쿠프 · 위즈 W62067 19:18→21:13 (이코노미·직항)'},
     {name:'자코파네 (외딴마을)',nights:1,lon:19.95,lat:49.30,mode:'car',drive:'크라쿠프→자코파네 운전 약 2h'},
     {name:'브로츠와프 (OUT·귀국)',nights:1,lon:17.04,lat:51.11,mode:'car',flight:'브로츠와프→서울 · LO2005 16:45→익일10:55 (비즈·직항·귀국)',drive:'자코파네→브로츠와프 운전 약 5h (369km) + 휴게 1h = 약 6h',link:'https://www.lot.com/'}
@@ -212,12 +212,12 @@ footer{color:var(--muted);font-size:.74rem;text-align:center;padding:10px 0 28px
       if(st.link===undefined)st.link=defaultLink(st);});
     stops.forEach(function(st){if(!st.name)return;
       if(st.name.indexOf('바르샤바')===0){st.stay='코트야드 바르샤바 에어포트 · 쇼팽 공항 옆 · 도착 1박 → 다음날 로마행';if(st.link==='https://www.lot.com/'||!st.link)st.link='https://kr.hotels.com/ho215962/';if(st.fly===undefined)st.fly='https://www.lot.com/';}
-      else if(st.name.indexOf('로마')===0){st.flight='바르샤바 – 로마 · LO301 08:15→10:45 · 직항';st.stay='아데쏘 호텔 · 노멘타노 · 공항 FL1 – 티부르티나 · 출발 시 역 옆 헤르츠';if(st.fly===undefined)st.fly='https://www.lot.com/';}
+      else if(st.name.indexOf('로마')===0){st.flight='바르샤바 – 로마 · LO301 08:15→10:45 · 직항';st.stay='아데쏘 호텔 · 노멘타노 · 공항 FL1 – 티부르티나 · 출발 시 숙소 옆 헤르츠(노멘타나 516)에서 3/24 11:00 픽업';if(st.fly===undefined)st.fly='https://www.lot.com/';}
       else if(st.name.indexOf('마테라')===0){st.stay='마세리아 산타 루치아 · 마테라';if(!st.link)st.link='https://kr.hotels.com/ho1076971968/';if(st.map===undefined)st.map='https://www.google.com/maps/dir/?api=1&origin=Hertz+Roma+Tiburtina,+Circonvallazione+Nomentana+532,+Roma&destination=Masseria+Santa+Lucia,+Matera';}});
     var LK={'로마':'https://kr.hotels.com/ho2831051744/','브로츠와프':'https://www.lot.com/'};
     stops.forEach(function(st){if(!st.name)return;for(var k in LK){if(st.name.indexOf(k)===0&&!st.link){st.link=LK[k];break;}}});
     stops.forEach(function(st){if(st.link==='https://www.booking.com/hotel/it/adesso-roma.html')st.link='https://kr.hotels.com/ho2831051744/';});
-    stops.forEach(function(st){if(st.name&&st.name.indexOf('로마')===0&&st.rent===undefined)st.rent='https://www.hertz.com/us/en/location/italy/rome/romc64';});}
+    stops.forEach(function(st){if(st.name&&st.name.indexOf('로마')===0&&st.rent===undefined)st.rent='https://www.google.com/maps/search/?api=1&query=Hertz%20Circonvallazione%20Nomentana%20516%20Roma&query_place_id=ChIJIeu1bX1hLxMRoWRCsAB5b28';});}
   var saveT;
   function save(){
     flashSaved();
