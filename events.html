@@ -55,6 +55,7 @@
   .star .tag{background:#fff}
   .maplink{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#fff;
     background:var(--accent);border-radius:7px;padding:3px 9px;text-decoration:none}
+  .maplink.tr{background:#2f6f6a}
   .note{color:var(--sub);font-size:13px}
   .hide{display:none!important}
   footer{color:var(--sub);font-size:12px;margin-top:22px;padding:0 4px;line-height:1.7}
@@ -104,23 +105,23 @@ const CHECK=[
 // p: 구글맵 길찾기 목적지(정확도용 원어) · pl: 화면에 보이는 한글 장소명
 const DAYS=[
  {d:"3/21",iso:"2027-03-21",w:"일·종려주일",leg:"바르샤바 — 13:45 도착",ev:[
-   {s:1,t:"음악",x:"<b>18:00 베토벤 「장엄미사」</b> — 베토벤 부활절 축제, 한국인 베이스 <b>박종민</b> 출연. 표 1월 중순 판매",pl:"Filharmonia Narodowa",p:"Filharmonia Narodowa, Warsaw"},
-   {t:"음악",x:"19:00 발레 「Urojenia」 (녹음 반주, 판매 중)",pl:"Teatr Wielki",p:"Teatr Wielki, Warsaw"},
-   {s:1,t:"장터",x:"구시가 광장 부활절 장터 — 운영 가능성 높음 (2026 기준)",pl:"구시가 광장",p:"Rynek Starego Miasta, Warsaw"},
-   {s:1,t:"행사",x:"쿠르피 대형 종려 전시 12:30~17:00 (2026 기준)",pl:"대통령궁",p:"Palac Prezydencki, Warszawa"},
-   {t:"행사",x:"종려 축복·행렬",pl:"성 안나 성당",p:"Kosciol sw. Anny, Warszawa"},
-   {t:"참고",x:"상점 영업하는 일요일. 저녁 식사 (~23시)",pl:"코시키 푸드홀",p:"Hala Koszyki, Warsaw"},
+   {tr:1,s:1,t:"음악",x:"<b>18:00 베토벤 「장엄미사」</b> — 베토벤 부활절 축제, 한국인 베이스 <b>박종민</b> 출연. 표 1월 중순 판매",pl:"Filharmonia Narodowa",p:"Filharmonia Narodowa, Warsaw"},
+   {tr:1,t:"음악",x:"19:00 발레 「Urojenia」 (녹음 반주, 판매 중)",pl:"Teatr Wielki",p:"Teatr Wielki, Warsaw"},
+   {tr:1,s:1,t:"장터",x:"구시가 광장 부활절 장터 — 운영 가능성 높음 (2026 기준)",pl:"구시가 광장",p:"Rynek Starego Miasta, Warsaw"},
+   {tr:1,s:1,t:"행사",x:"쿠르피 대형 종려 전시 12:30~17:00 (2026 기준)",pl:"대통령궁",p:"Palac Prezydencki, Warszawa"},
+   {tr:1,t:"행사",x:"종려 축복·행렬",pl:"성 안나 성당",p:"Kosciol sw. Anny, Warszawa"},
+   {tr:1,t:"참고",x:"상점 영업하는 일요일. 저녁 식사 (~23시)",pl:"코시키 푸드홀",p:"Hala Koszyki, Warsaw"},
  ]},
  {d:"3/22",iso:"2027-03-22",w:"월",leg:"로마 — 10:45 도착",ev:[
-   {s:1,t:"음악",x:"<b>20:00 그리고리 소콜로프 피아노 독주회</b>, €30~60. 판매 전 → santacecilia.it / TicketOne",pl:"Auditorium Santa Cecilia",p:"Auditorium Parco della Musica, Roma"},
-   {s:1,t:"자연",x:"벚꽃길 (3월 중순~4월 초, 무료, 시내 25~30분)",pl:"EUR 호수",p:"Laghetto dell'EUR, Roma"},
-   {t:"장터",x:"월~토 07:00~15:30",pl:"Mercato di Testaccio",p:"Mercato di Testaccio, Roma"},
+   {tr:1,s:1,t:"음악",x:"<b>20:00 그리고리 소콜로프 피아노 독주회</b>, €30~60. 판매 전 → santacecilia.it / TicketOne",pl:"Auditorium Santa Cecilia",p:"Auditorium Parco della Musica, Roma"},
+   {tr:1,s:1,t:"자연",x:"벚꽃길 (3월 중순~4월 초, 무료, 시내 25~30분)",pl:"EUR 호수",p:"Laghetto dell'EUR, Roma"},
+   {tr:1,t:"장터",x:"월~토 07:00~15:30",pl:"Mercato di Testaccio",p:"Mercato di Testaccio, Roma"},
    {t:"참고",x:"월요일 휴관: 보르게세·로마 국립박물관 / 개관: 바티칸·카피톨리니·콜로세움"},
-   {t:"전시",x:"벨라스케스 전 (€18, 실명 예약) — 월요일은 14시 이후만",pl:"Palazzo Barberini",p:"Palazzo Barberini, Roma"},
+   {tr:1,t:"전시",x:"벨라스케스 전 (€18, 실명 예약) — 월요일은 14시 이후만",pl:"Palazzo Barberini",p:"Palazzo Barberini, Roma"},
  ]},
  {d:"3/23",iso:"2027-03-23",w:"화",leg:"로마",ev:[
-   {t:"박물",x:"보르게세 미술관은 이날만 가능 (예약 필수)",pl:"Galleria Borghese",p:"Galleria Borghese, Roma"},
-   {t:"전시",x:"드 니티스 전",pl:"Palazzo Bonaparte",p:"Palazzo Bonaparte, Roma"},
+   {tr:1,t:"박물",x:"보르게세 미술관은 이날만 가능 (예약 필수)",pl:"Galleria Borghese",p:"Galleria Borghese, Roma"},
+   {tr:1,t:"전시",x:"드 니티스 전",pl:"Palazzo Bonaparte",p:"Palazzo Bonaparte, Roma"},
  ]},
  {d:"3/24",iso:"2027-03-24",w:"수",leg:"로마 → 마테라 (11:00 렌터카 픽업)",ev:[
    {t:"행사",x:"10:00 교황 일반알현 — 11:00 렌터카 픽업과 겹쳐 사실상 불가"},
@@ -163,7 +164,7 @@ const DAYS=[
  ]},
  {d:"3/30",iso:"2027-03-30",w:"화",leg:"키안티 → 피렌체",ev:[
    {s:1,t:"장터",x:"<b>화요 장터</b> 07:00~14:00, 약 3km — 노볼리 호텔에서 트램으로 가까움",pl:"Parco delle Cascine",p:"Parco delle Cascine, Firenze"},
-   {t:"음악",x:"대안: 「나비부인」 20:00 (피렌체→볼로냐 고속열차 약 40분)",pl:"Teatro Comunale di Bologna",p:"Teatro Comunale di Bologna"},
+   {tr:1,t:"음악",x:"대안: 「나비부인」 20:00 (피렌체→볼로냐 고속열차 약 40분)",pl:"Teatro Comunale di Bologna",p:"Teatro Comunale di Bologna"},
  ]},
  {d:"3/31",iso:"2027-03-31",w:"수",leg:"피렌체",ev:[
    {s:1,t:"참고",x:"<b>12:00 최후의 만찬 4/4 무료표 예약 오픈</b> (cenacolovinciano.vivaticket.it, 이름 변경 불가)"},
@@ -176,38 +177,38 @@ const DAYS=[
    {t:"참고",x:"피렌체 오페라극장(마조 피오렌티노): 3/30~4/1 공연 없음"},
  ]},
  {d:"4/2",iso:"2027-04-02",w:"금",leg:"피렌체 → 파르마",ev:[
-   {s:1,t:"음악",x:"<b>「나비부인」 18:00</b> (약 2h35, 판매 중)",pl:"Teatro Comunale di Bologna",p:"Teatro Comunale di Bologna"},
-   {t:"장터",x:"피아촐라 장터 금·토, 메르카토 델레 에르베 월~토",pl:"Mercato della Piazzola, Bologna",p:"Mercato della Piazzola, Bologna"},
+   {tr:1,s:1,t:"음악",x:"<b>「나비부인」 18:00</b> (약 2h35, 판매 중)",pl:"Teatro Comunale di Bologna",p:"Teatro Comunale di Bologna"},
+   {tr:1,t:"장터",x:"피아촐라 장터 금·토, 메르카토 델레 에르베 월~토",pl:"Mercato della Piazzola, Bologna",p:"Mercato della Piazzola, Bologna"},
    {t:"참고",x:"입장 €18 (17시 이후 €10)",pl:"Palazzo della Pilotta",p:"Palazzo della Pilotta, Parma"},
  ]},
  {d:"4/3",iso:"2027-04-03",w:"토",leg:"파르마 (+볼로냐 당일치기 추천)",ev:[
-   {s:1,t:"음악",x:"<b>「나비부인」 18:00</b> — 소프라노 안나 피로치 출연일",pl:"Teatro Comunale di Bologna",p:"Teatro Comunale di Bologna"},
+   {tr:1,s:1,t:"음악",x:"<b>「나비부인」 18:00</b> — 소프라노 안나 피로치 출연일",pl:"Teatro Comunale di Bologna",p:"Teatro Comunale di Bologna"},
    {t:"음악",x:"18:00 토스카니니 필하모닉 (모차르트 「프라하」) — 나비부인과 양자택일",pl:"Auditorium Paganini",p:"Auditorium Paganini, Parma"},
    {s:1,t:"행사",x:"<b>BBQ 엑스포</b> 09:30~19:00 — 온라인 €16 / 현장 €18, 시내 15분",pl:"파르마 박람회장",p:"Fiere di Parma"},
    {s:1,t:"장터",x:"장터 07:00~14:00",pl:"Piazza Ghiaia, Parma",p:"Piazza Ghiaia, Parma"},
-   {t:"장터",x:"메르카토 리트로바토 농산물 장터 09:00~14:00",pl:"Mercato Ritrovato, Bologna",p:"Mercato Ritrovato, Bologna"},
+   {tr:1,t:"장터",x:"메르카토 리트로바토 농산물 장터 09:00~14:00",pl:"Mercato Ritrovato, Bologna",p:"Mercato Ritrovato, Bologna"},
    {t:"행사",x:"주말 가이드 투어 + 시식 점심 — 25분 (2026 기준)",pl:"Castello di Torrechiara",p:"Castello di Torrechiara"},
  ]},
  {d:"4/4",iso:"2027-04-04",w:"일·첫째일요일",leg:"파르마 → 밀라노 (10:00 리나테 반납)",ev:[
    {t:"박물",x:"파르네세 극장 무료 — 현장 발권 09:00~",pl:"Palazzo della Pilotta",p:"Palazzo della Pilotta, Parma"},
    {t:"참고",x:"리나테 → M4 → Sant'Ambrogio → M2 → Garibaldi, 호텔에 짐 (약 40분)"},
-   {s:1,t:"행사",x:"공예·수집품 장터 09:00~18:00 (첫째 일요일, 2026 기준)",pl:"Via Brera",p:"Via Brera, Milano"},
-   {s:1,t:"박물",x:"<b>14:00~15:00 최후의 만찬</b> (15분, 30분 전 도착) — M2 Cadorna 3정거장 + 도보 10분",pl:"최후의 만찬",p:"Cenacolo Vinciano, Milano"},
-   {t:"박물",x:"론다니니 피에타 — 첫째 일요일 무료, 마지막 입장 16:30",pl:"Castello Sforzesco",p:"Castello Sforzesco, Milano"},
-   {t:"참고",x:"Via Dante → 두오모 광장 → 18:00 저녁 Il Salotto di Milano(갈레리아 80, TheFork)",pl:"Galleria Vittorio Emanuele II",p:"Galleria Vittorio Emanuele II, Milano"},
-   {s:1,t:"음악",x:"<b>20:00 — 첼로 에토레 파가노 / 피아노 나오코 소노다</b> (판매 중, 1층 €80)",pl:"Teatro alla Scala",p:"Teatro alla Scala, Milano"},
+   {tr:1,s:1,t:"행사",x:"공예·수집품 장터 09:00~18:00 (첫째 일요일, 2026 기준)",pl:"Via Brera",p:"Via Brera, Milano"},
+   {tr:1,s:1,t:"박물",x:"<b>14:00~15:00 최후의 만찬</b> (15분, 30분 전 도착) — M2 Cadorna 3정거장 + 도보 10분",pl:"최후의 만찬",p:"Cenacolo Vinciano, Milano"},
+   {tr:1,t:"박물",x:"론다니니 피에타 — 첫째 일요일 무료, 마지막 입장 16:30",pl:"Castello Sforzesco",p:"Castello Sforzesco, Milano"},
+   {tr:1,t:"참고",x:"Via Dante → 두오모 광장 → 18:00 저녁 Il Salotto di Milano(갈레리아 80, TheFork)",pl:"Galleria Vittorio Emanuele II",p:"Galleria Vittorio Emanuele II, Milano"},
+   {tr:1,s:1,t:"음악",x:"<b>20:00 — 첼로 에토레 파가노 / 피아노 나오코 소노다</b> (판매 중, 1층 €80)",pl:"Teatro alla Scala",p:"Teatro alla Scala, Milano"},
  ]},
  {d:"4/5",iso:"2027-04-05",w:"월",leg:"밀라노 → 크라쿠프",ev:[
-   {t:"참고",x:"10:30 매장·갤러리 → 가에 아울렌티 광장 → 보스코 베르티칼레",pl:"10 Corso Como",p:"10 Corso Como, Milano"},
-   {s:1,t:"참고",x:"<b>12:30 오스테리아 델 코르소</b> (+39 02 659 7441, 예약)",pl:"Osteria del Corso",p:"Corso Garibaldi 75, Milano"},
-   {t:"박물",x:"14:30 미술관 (월 10~18시, €15) → 몬테나폴레오네 거리",pl:"Museo Poldi Pezzoli",p:"Museo Poldi Pezzoli, Milano"},
+   {tr:1,t:"참고",x:"10:30 매장·갤러리 → 가에 아울렌티 광장 → 보스코 베르티칼레",pl:"10 Corso Como",p:"10 Corso Como, Milano"},
+   {tr:1,s:1,t:"참고",x:"<b>12:30 오스테리아 델 코르소</b> (+39 02 659 7441, 예약)",pl:"Osteria del Corso",p:"Corso Garibaldi 75, Milano"},
+   {tr:1,t:"박물",x:"14:30 미술관 (월 10~18시, €15) → 몬테나폴레오네 거리",pl:"Museo Poldi Pezzoli",p:"Museo Poldi Pezzoli, Milano"},
    {t:"참고",x:"월요일 휴관: 브레라·스포르체스코 박물관·최후의 만찬. 밀라노 아트위크 시작(4/5~11)"},
    {t:"참고",x:"18:00경 Garibaldi → 말펜사 익스프레스(약 41분, €15) → MXP T1. <b>W62068 21:30→23:25 크라쿠프</b>(4월 시각 재확인)"},
  ]},
  {d:"4/6",iso:"2027-04-06",w:"화",leg:"크라쿠프",ev:[
-   {s:1,t:"장터",x:"평일 06~18시",pl:"Stary Kleparz",p:"Stary Kleparz, Krakow"},
-   {t:"전시",x:"「단테의 거울」 (~5/23)",pl:"크라쿠프 국립박물관",p:"Muzeum Narodowe w Krakowie"},
-   {t:"음악",x:"19:00 마조프셰 민속무용단 (190즈워티~)",pl:"ICE Krakow",p:"ICE Krakow"},
+   {tr:1,s:1,t:"장터",x:"평일 06~18시",pl:"Stary Kleparz",p:"Stary Kleparz, Krakow"},
+   {tr:1,t:"전시",x:"「단테의 거울」 (~5/23)",pl:"크라쿠프 국립박물관",p:"Muzeum Narodowe w Krakowie"},
+   {tr:1,t:"음악",x:"19:00 마조프셰 민속무용단 (190즈워티~)",pl:"ICE Krakow",p:"ICE Krakow"},
    {t:"참고",x:"예약: 아우슈비츠(낮은 가이드 투어만)·바벨성 시간지정권·비엘리치카 소금광산. 거리 행사 없음"},
  ]},
  {d:"4/7–8",iso:"2027-04-07",w:"수~목",leg:"자코파네·코시첼리스코",ev:[
@@ -218,12 +219,12 @@ const DAYS=[
    {t:"온천",x:"09~22시, 예약 불필요",pl:"Chocholowskie Termy",p:"Chocholowskie Termy"},
  ]},
  {d:"4/8",iso:"2027-04-08",w:"목·저녁",leg:"브로츠와프",ev:[
-   {t:"음악",x:"19:00 오페라 「폴란드의 결혼식」 (신작, 60~300즈워티) — 14:52 기차면 가능하나 빠듯",pl:"Opera Wroclawska",p:"Opera Wroclawska"},
-   {s:1,t:"참고",x:"난쟁이 동상 찾기 산책 (관광안내소 Rynek 14)",pl:"브로츠와프 광장",p:"Rynek, Wroclaw"},
+   {tr:1,t:"음악",x:"19:00 오페라 「폴란드의 결혼식」 (신작, 60~300즈워티) — 14:52 기차면 가능하나 빠듯",pl:"Opera Wroclawska",p:"Opera Wroclawska"},
+   {tr:1,s:1,t:"참고",x:"난쟁이 동상 찾기 산책 (관광안내소 Rynek 14)",pl:"브로츠와프 광장",p:"Rynek, Wroclaw"},
  ]},
  {d:"4/9",iso:"2027-04-09",w:"금·귀국",leg:"브로츠와프 → 서울 (LO2005 16:45)",ev:[
-   {s:1,t:"박물",x:"08:30~ (50즈워티, 30분, 시간 지정 온라인 표)",pl:"Panorama Raclawicka",p:"Panorama Raclawicka, Wroclaw"},
-   {s:1,t:"장터",x:"실내시장 08:00~18:30",pl:"Hala Targowa",p:"Hala Targowa, Wroclaw"},
+   {tr:1,s:1,t:"박물",x:"08:30~ (50즈워티, 30분, 시간 지정 온라인 표)",pl:"Panorama Raclawicka",p:"Panorama Raclawicka, Wroclaw"},
+   {tr:1,s:1,t:"장터",x:"실내시장 08:00~18:30",pl:"Hala Targowa",p:"Hala Targowa, Wroclaw"},
    {t:"장터",x:"아르티숍 수공예 장터 — 2026년 4/10~12, 2027 날짜 미발표"},
    {t:"참고",x:"공항: 106번 버스 40~50분, 4.60즈워티 (차내 카드)"},
  ]},
@@ -242,7 +243,7 @@ fbox.innerHTML=FILTERS.map(f=>`<button class="fbtn${f[0]==='all'?' on':''}" data
 document.getElementById('days').innerHTML=DAYS.map((D,i)=>{
   const isToday = D.iso===TODAY;
   const evs=D.ev.map(e=>{
-    const map = e.p?`<div><a class="maplink" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.p)}" target="_blank" rel="noopener">📍 ${e.pl||e.p}</a></div>`:'';
+    const map = e.p?`<div><a class="maplink${e.tr?' tr':''}" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.p)}${e.tr?'&travelmode=transit':''}" target="_blank" rel="noopener">${e.tr?'🚆':'📍'} ${e.pl||e.p}${e.tr?' · 대중교통':''}</a></div>`:'';
     return `<div class="ev${e.s?' star':''}" data-t="${e.t}" data-s="${e.s?1:0}">
        <div class="ic">${e.s?'⭐':(ICON[e.t]||'•')}</div>
        <div class="etext"><span class="tag">${e.t}</span>${e.x}${map}</div></div>`;
