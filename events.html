@@ -52,7 +52,7 @@
   .etop{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center}
   .etitle{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:600;line-height:1.4}
   .etitle b{font-weight:800}
-  .enote{font-size:11px;color:var(--sub);margin-top:4px;line-height:1.45}
+  .en{font-size:11px;color:var(--sub);font-weight:400}
   .tag{display:inline-block;font-size:10.5px;font-weight:700;color:var(--sub);background:var(--chip);
     border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:1px}
   .star .tag{background:#fff}
@@ -121,6 +121,7 @@ const DAYS=[
    {tr:1,t:"전시",x:"벨라스케스 전 (€18, 실명 예약) — 월요일은 14시 이후만",pl:"Palazzo Barberini",p:"Palazzo Barberini, Roma"},
  ]},
  {d:"3/23",iso:"2027-03-23",w:"화",leg:"로마",ev:[
+   {tr:1,s:1,t:"가이드",x:"<b>현지 가이드 일정</b> · 08:00 바티칸 투어 (정도영 가이드·성인 2명·약 5h)",pl:"Musei Vaticani",p:"Musei Vaticani, Roma"},
    {tr:1,t:"박물",x:"보르게세 미술관은 이날만 가능 (예약 필수)",pl:"Galleria Borghese",p:"Galleria Borghese, Roma"},
    {tr:1,t:"전시",x:"드 니티스 전",pl:"Palazzo Bonaparte",p:"Palazzo Bonaparte, Roma"},
  ]},
@@ -172,6 +173,7 @@ const DAYS=[
    {tr:1,t:"장터",x:"월~토",pl:"Mercato di Sant'Ambrogio",p:"Mercato di Sant'Ambrogio, Firenze"},
  ]},
  {d:"4/1",iso:"2027-04-01",w:"목",leg:"피렌체",ev:[
+   {tr:1,s:1,t:"가이드",x:"<b>현지 가이드 일정</b> · 07:50 시내+우피치 종일 투어 (강화자 가이드·성인 2명·약 8h30)",pl:"Galleria degli Uffizi",p:"Galleria degli Uffizi, Firenze"},
    {tr:1,s:1,t:"장터",x:"회랑 아래 꽃·식물 시장 08:00~14:00",pl:"Piazza della Repubblica",p:"Piazza della Repubblica, Firenze"},
    {tr:1,t:"전시",x:"「California Dreaming」 — 목요일 23시까지",pl:"Palazzo Strozzi",p:"Palazzo Strozzi, Firenze"},
    {t:"참고",x:"피렌체 오페라극장(마조 피오렌티노): 3/30~4/1 공연 없음"},
@@ -222,7 +224,7 @@ const DAYS=[
    {t:"참고",x:"공항: 106번 버스 40~50분, 4.60즈워티 (차내 카드)"},
  ]},
 ];
-const ICON={음악:"🎵",행사:"🎭",장터:"🛒",전시:"🖼️",박물:"🏛️",자연:"🌸",온천:"♨️",러닝:"🏃",참고:"ℹ️"};
+const ICON={음악:"🎵",행사:"🎭",장터:"🛒",전시:"🖼️",박물:"🏛️",자연:"🌸",온천:"♨️",러닝:"🏃",가이드:"🧭",참고:"ℹ️"};
 const TODAY=new Date().toISOString().slice(0,10);
 
 document.getElementById('clbody').innerHTML=CHECK.map(c=>
@@ -243,7 +245,7 @@ document.getElementById('days').innerHTML=DAYS.map((D,i)=>{
     const map = e.p?`<a class="maplink${e.tr?' tr':''}" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.p)}${e.tr?'&travelmode=transit':''}" target="_blank" rel="noopener">${e.tr?'🚆':'📍'} ${e.pl||e.p}</a>`:'';
     return `<div class="ev${e.s?' star':''}" data-t="${e.t}" data-s="${e.s?1:0}">
        <div class="ic">${e.s?'⭐':(ICON[e.t]||'•')}</div>
-       <div class="ebody"><div class="etop"><span class="etitle"><span class="tag">${e.t}</span>${title}</span>${map}</div>${note?`<div class="enote">${note}</div>`:''}</div></div>`;
+       <div class="ebody"><div class="etop"><span class="etitle"><span class="tag">${e.t}</span>${title}${note?` <span class="en">${note}</span>`:''}</span>${map}</div></div></div>`;
   }).join('');
   return `<section class="day${isToday?' today':''}" id="d${i}" data-day data-iso="${D.iso}">
     <div class="dhead"><span class="ddate">${D.d}</span><span class="ddow${D.hol?' hol':''}">${D.w}</span>${isToday?'<span class="tdy">오늘</span>':''}</div>
