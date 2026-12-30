@@ -71,7 +71,7 @@
     <button id="todayBtn">📍 오늘로 이동</button>
     <a href="#top" onclick="document.querySelector('.cl').open=true;return true">📋 예약 체크리스트</a>
   </div>
-  <p class="sub" style="margin-top:8px">📍 각 장소의 <b>길찾기</b>를 누르면 <b>현재 위치에서 그곳까지</b> 구글맵 경로가 열립니다.</p>
+  <p class="sub" style="margin-top:8px">📍 <b>방문하기로 정한 곳</b>에만 길찾기가 붙습니다. "여기 갈 거야"라고 알려주시면 그 항목에 <b>장소명 + 길찾기</b>(현재 위치→목적지)를 넣어드립니다.</p>
 </header>
 
 <details class="cl" id="top">
@@ -242,7 +242,7 @@ fbox.innerHTML=FILTERS.map(f=>`<button class="fbtn${f[0]==='all'?' on':''}" data
 document.getElementById('days').innerHTML=DAYS.map((D,i)=>{
   const isToday = D.iso===TODAY;
   const evs=D.ev.map(e=>{
-    const map = e.p?` <a class="maplink" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.p)}" target="_blank" rel="noopener">📍 길찾기</a>`:'';
+    const map = (e.go&&e.p)?` <a class="maplink" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.p)}" target="_blank" rel="noopener">📍 ${e.pl||e.p}</a>`:'';
     return `<div class="ev${e.s?' star':''}" data-t="${e.t}" data-s="${e.s?1:0}">
        <div class="ic">${e.s?'⭐':(ICON[e.t]||'•')}</div>
        <div class="etext"><span class="tag">${e.t}</span>${e.x}${map}</div></div>`;
