@@ -18,8 +18,8 @@
   h1{font-size:21px;margin:0 0 4px;letter-spacing:-.3px}
   .sub{color:var(--sub);font-size:13px;margin:0}
   .toplinks{display:flex;gap:8px;margin:12px 0 6px;flex-wrap:wrap}
-  .toplinks a{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);
-    border-radius:999px;padding:7px 13px;font-size:13px;color:var(--ink);text-decoration:none;font-weight:600}
+  .toplinks a,.toplinks button{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);
+    border-radius:999px;padding:7px 13px;font-size:13px;color:var(--ink);text-decoration:none;font-weight:600;cursor:pointer}
   .toplinks a.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   details.cl{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden}
   details.cl>summary{cursor:pointer;padding:13px 15px;font-weight:700;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;align-items:center}
@@ -30,19 +30,19 @@
   .clrow{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
   .clrow:first-child{border-top:none}
   .clwhen{flex:0 0 108px;font-weight:700;color:var(--accent)}
-  /* filter */
   .filters{position:sticky;top:0;z-index:5;background:var(--bg);padding:9px 0;margin:4px -14px 0;
     padding-left:14px;padding-right:14px;display:flex;gap:7px;overflow-x:auto;border-bottom:1px solid var(--line)}
   .filters::-webkit-scrollbar{display:none}
   .fbtn{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--sub);
     border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
   .fbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  /* day */
   .day{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:13px 0;padding:14px 15px;scroll-margin-top:58px}
+  .day.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
   .dhead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:3px}
   .ddate{font-size:17px;font-weight:800;letter-spacing:-.2px}
   .ddow{font-size:12.5px;color:#fff;background:var(--accent);border-radius:6px;padding:1.5px 7px;font-weight:700}
   .ddow.hol{background:#7a3b8f}
+  .tdy{font-size:11px;font-weight:800;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:1px 6px}
   .dleg{font-size:12.5px;color:var(--sub);margin:0 0 9px}
   .ev{display:flex;gap:9px;padding:9px 0;border-top:1px dashed var(--line)}
   .ev:first-of-type{border-top:none;padding-top:4px}
@@ -53,6 +53,8 @@
   .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--sub);background:var(--chip);
     border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:1px}
   .star .tag{background:#fff}
+  .maplink{display:inline-block;margin-left:5px;font-size:11.5px;font-weight:700;color:var(--accent);
+    background:var(--accent-soft);border:1px solid #f0d9cd;border-radius:6px;padding:1px 7px;text-decoration:none;white-space:nowrap}
   .note{color:var(--sub);font-size:13px}
   .hide{display:none!important}
   footer{color:var(--sub);font-size:12px;margin-top:22px;padding:0 4px;line-height:1.7}
@@ -66,8 +68,10 @@
   <p class="sub">2027 봄 이탈리아 + 폴란드 · 3/21–4/9 · 부활절 2027: 3/28</p>
   <div class="toplinks">
     <a class="primary" href="https://bwanlee69.github.io/travel-planner/">🗺️ 동선 편집기</a>
+    <button id="todayBtn">📍 오늘로 이동</button>
     <a href="#top" onclick="document.querySelector('.cl').open=true;return true">📋 예약 체크리스트</a>
   </div>
+  <p class="sub" style="margin-top:8px">📍 각 장소의 <b>길찾기</b>를 누르면 <b>현재 위치에서 그곳까지</b> 구글맵 경로가 열립니다.</p>
 </header>
 
 <details class="cl" id="top">
@@ -86,7 +90,6 @@
 </div>
 
 <script>
-// 예약 체크리스트
 const CHECK=[
   ["지금","볼로냐 「나비부인」 4/2 또는 4/3 (tcbo.vivaticket.it) · 라 스칼라 4/4 (teatroallascala.org) · 우피치(+회랑) · 아카데미아 · 오스테리아 델 코르소 4/5 점심 · 코르토나 부활절 점심 · 파르마·밀라노 숙소"],
   ["지금(선택)","토스카니니 4/3(나비부인 대신) · 브로츠와프 오페라 4/8 · 키안티 와이너리"],
@@ -98,153 +101,157 @@ const CHECK=[
   ["3/31 12:00(IT)","최후의 만찬 4/4 무료표 (cenacolovinciano.vivaticket.it)"],
   ["전날","카스프로비 케이블카(날씨) · 라츠와비체 파노라마"],
 ];
-// t: 종류(star표시는 s:1), 텍스트
+// iso: 오늘 매칭용 2027 날짜(YYYY-MM-DD). p: 길찾기 목적지(장소+도시).
 const DAYS=[
- {d:"3/21",w:"일·종려주일",leg:"바르샤바 — 13:45 도착",ev:[
-   {s:1,t:"음악",x:"<b>18:00 베토벤 「장엄미사」</b>, 필하모니아 나로도바 — 베토벤 부활절 축제, 한국인 베이스 <b>박종민</b> 출연. 표 1월 중순 판매"},
-   {t:"음악",x:"19:00 테아트르 비엘키 발레 「Urojenia」 (녹음 반주, 판매 중)"},
-   {s:1,t:"장터",x:"구시가 광장 부활절 장터 — 운영 가능성 높음 (2026 기준)"},
-   {s:1,t:"행사",x:"대통령궁 앞 쿠르피 대형 종려 전시 12:30~17:00 (2026 기준)"},
-   {t:"행사",x:"성 안나 성당 앞 종려 축복·행렬"},
-   {t:"참고",x:"상점 영업하는 일요일. 저녁은 코시키 푸드홀(~23시)"},
+ {d:"3/21",iso:"2027-03-21",w:"일·종려주일",leg:"바르샤바 — 13:45 도착",ev:[
+   {s:1,t:"음악",x:"<b>18:00 베토벤 「장엄미사」</b>, 필하모니아 나로도바 — 베토벤 부활절 축제, 한국인 베이스 <b>박종민</b> 출연. 표 1월 중순 판매",p:"Filharmonia Narodowa, Warsaw"},
+   {t:"음악",x:"19:00 테아트르 비엘키 발레 「Urojenia」 (녹음 반주, 판매 중)",p:"Teatr Wielki, Warsaw"},
+   {s:1,t:"장터",x:"구시가 광장 부활절 장터 — 운영 가능성 높음 (2026 기준)",p:"Rynek Starego Miasta, Warsaw"},
+   {s:1,t:"행사",x:"대통령궁 앞 쿠르피 대형 종려 전시 12:30~17:00 (2026 기준)",p:"Palac Prezydencki, Warszawa"},
+   {t:"행사",x:"성 안나 성당 앞 종려 축복·행렬",p:"Kosciol sw. Anny, Warszawa"},
+   {t:"참고",x:"상점 영업하는 일요일. 저녁은 코시키 푸드홀(~23시)",p:"Hala Koszyki, Warsaw"},
  ]},
- {d:"3/22",w:"월",leg:"로마 — 10:45 도착",ev:[
-   {s:1,t:"음악",x:"<b>20:00 그리고리 소콜로프 피아노 독주회</b>, 산타 체칠리아 홀, €30~60. 판매 전 → santacecilia.it / TicketOne"},
-   {s:1,t:"자연",x:"EUR 호수 벚꽃길 (3월 중순~4월 초, 무료, 시내 25~30분)"},
-   {t:"장터",x:"테스타치오 시장 월~토 07:00~15:30"},
+ {d:"3/22",iso:"2027-03-22",w:"월",leg:"로마 — 10:45 도착",ev:[
+   {s:1,t:"음악",x:"<b>20:00 그리고리 소콜로프 피아노 독주회</b>, 산타 체칠리아 홀, €30~60. 판매 전 → santacecilia.it / TicketOne",p:"Auditorium Parco della Musica, Roma"},
+   {s:1,t:"자연",x:"EUR 호수 벚꽃길 (3월 중순~4월 초, 무료, 시내 25~30분)",p:"Laghetto dell'EUR, Roma"},
+   {t:"장터",x:"테스타치오 시장 월~토 07:00~15:30",p:"Mercato di Testaccio, Roma"},
    {t:"참고",x:"월요일 휴관: 보르게세·로마 국립박물관 / 개관: 바티칸·카피톨리니·콜로세움"},
-   {t:"전시",x:"벨라스케스 전(Palazzo Barberini, €18, 실명 예약) — 월요일은 14시 이후만"},
+   {t:"전시",x:"벨라스케스 전(Palazzo Barberini, €18, 실명 예약) — 월요일은 14시 이후만",p:"Palazzo Barberini, Roma"},
  ]},
- {d:"3/23",w:"화",leg:"로마",ev:[
-   {t:"참고",x:"보르게세 미술관은 이날만 가능 (예약 필수)"},
-   {t:"전시",x:"드 니티스 전(Palazzo Bonaparte)"},
+ {d:"3/23",iso:"2027-03-23",w:"화",leg:"로마",ev:[
+   {t:"참고",x:"보르게세 미술관은 이날만 가능 (예약 필수)",p:"Galleria Borghese, Roma"},
+   {t:"전시",x:"드 니티스 전(Palazzo Bonaparte)",p:"Palazzo Bonaparte, Roma"},
  ]},
- {d:"3/24",w:"수",leg:"로마 → 마테라 (11:00 렌터카 픽업)",ev:[
+ {d:"3/24",iso:"2027-03-24",w:"수",leg:"로마 → 마테라 (11:00 렌터카 픽업)",ev:[
    {t:"행사",x:"10:00 교황 일반알현 — 11:00 렌터카 픽업과 겹쳐 사실상 불가"},
    {t:"참고",x:"마테라: 큰 행사 없음. 리돌라 박물관 공사 휴관, 교구박물관 금~일만"},
  ]},
- {d:"3/25",w:"목·성목요일",leg:"마테라 → (바리) → 모노폴리",ev:[
-   {t:"행사",x:"피차노 성지 '수태고지 축일' (마테라 15~20분, 아침 일찍)"},
-   {s:1,t:"장터",x:"폴리냐노 목요 장터 08:00~13:00 (알베로벨로도 목요 장)"},
-   {s:1,t:"행사",x:"저녁 '세폴크리' 순례 — 바리 구시가 또는 모노폴리, 성당 밤늦게까지"},
-   {t:"행사",x:"노이카타로 모닥불 19:30 (35분) (2026 기준)"},
-   {t:"행사",x:"타란토 '페르도니' 오후부터 + 자정 '성모 고통' 행렬 (2026 기준)"},
+ {d:"3/25",iso:"2027-03-25",w:"목·성목요일",leg:"마테라 → (바리) → 모노폴리",ev:[
+   {t:"행사",x:"피차노 성지 '수태고지 축일' (마테라 15~20분, 아침 일찍)",p:"Santuario di Picciano, Matera"},
+   {s:1,t:"장터",x:"폴리냐노 목요 장터 08:00~13:00 (알베로벨로도 목요 장)",p:"Polignano a Mare"},
+   {s:1,t:"행사",x:"저녁 '세폴크리' 순례 — 바리 구시가 또는 모노폴리, 성당 밤늦게까지",p:"Bari Vecchia"},
+   {t:"행사",x:"노이카타로 모닥불 19:30 (35분) (2026 기준)",p:"Noicattaro"},
+   {t:"행사",x:"타란토 '페르도니' 오후부터 + 자정 '성모 고통' 행렬 (2026 기준)",p:"Taranto citta vecchia"},
    {t:"참고",x:"바리 관광은 이날 추천 (금요일은 행렬로 매우 혼잡)"},
  ]},
- {d:"3/26",w:"금·성금요일",leg:"모노폴리",ev:[
-   {s:1,t:"행사",x:"<b>19:00경 모노폴리 '미스테리' 행렬</b> — 숙소 마을, 걸어서 (2026 기준)"},
-   {s:1,t:"행사",x:"<b>21:00 알베로벨로 '살아있는 수난극'</b> — 배우 100여 명, 무료, 30분 (2026 기준)"},
-   {t:"행사",x:"바리 미스테리 행렬 09:30 / 15:30 / 23:00 귀환 — 2027 산 그레고리오 회 (2025 기준)"},
-   {t:"행사",x:"타란토 미스테리 행렬 17:00 출발, 밤새 (2026 기준)"},
-   {t:"행사",x:"콘베르사노 '검은 그리스도' 새벽 3시 (2026 기준)"},
+ {d:"3/26",iso:"2027-03-26",w:"금·성금요일",leg:"모노폴리",ev:[
+   {s:1,t:"행사",x:"<b>19:00경 모노폴리 '미스테리' 행렬</b> — 숙소 마을, 걸어서 (2026 기준)",p:"Monopoli centro storico"},
+   {s:1,t:"행사",x:"<b>21:00 알베로벨로 '살아있는 수난극'</b> — 배우 100여 명, 무료, 30분 (2026 기준)",p:"Alberobello"},
+   {t:"행사",x:"바리 미스테리 행렬 09:30 / 15:30 / 23:00 귀환 — 2027 산 그레고리오 회 (2025 기준)",p:"Bari Vecchia"},
+   {t:"행사",x:"타란토 미스테리 행렬 17:00 출발, 밤새 (2026 기준)",p:"Taranto citta vecchia"},
+   {t:"행사",x:"콘베르사노 '검은 그리스도' 새벽 3시 (2026 기준)",p:"Conversano"},
    {t:"참고",x:"성금요일은 공휴일 아님, 상점 영업"},
  ]},
- {d:"3/27",w:"토·성토요일",leg:"모노폴리 → 페스카라",ev:[
-   {s:1,t:"장터",x:"모노폴리 토요 농산물 장터 08:00~13:00, Via Vittorio Veneto"},
-   {s:1,t:"행사",x:"<b>11:15 몰페타 피에타 행렬</b> — 페스카라 가는 A14 길목 (2026 기준)"},
-   {t:"참고",x:"페스카라: 공개 행사 없음. 실내시장 Piazza Muzii 07:30~13:30. 부활절 전 장보기 마지막 날"},
+ {d:"3/27",iso:"2027-03-27",w:"토·성토요일",leg:"모노폴리 → 페스카라",ev:[
+   {s:1,t:"장터",x:"모노폴리 토요 농산물 장터 08:00~13:00, Via Vittorio Veneto",p:"Via Vittorio Veneto, Monopoli"},
+   {s:1,t:"행사",x:"<b>11:15 몰페타 피에타 행렬</b> — 페스카라 가는 A14 길목 (2026 기준)",p:"Molfetta centro"},
+   {t:"참고",x:"페스카라: 공개 행사 없음. 실내시장 Piazza Muzii 07:30~13:30. 부활절 전 장보기 마지막 날",p:"Mercato di Piazza Muzii, Pescara"},
  ]},
- {d:"3/28",w:"일·부활절",hol:1,leg:"페스카라 → 코르토나(점심) → 키안티",ev:[
-   {s:1,t:"장터",x:"코르토나 골동품 시장 '리토르노 알 파사토' — 넷째 일요일. 부활절 운영 미확인 → +39 0575 62984"},
-   {t:"박물",x:"코르토나 에트루리아 박물관(MAEC) 10~17시"},
+ {d:"3/28",iso:"2027-03-28",w:"일·부활절",hol:1,leg:"페스카라 → 코르토나(점심) → 키안티",ev:[
+   {s:1,t:"장터",x:"코르토나 골동품 시장 '리토르노 알 파사토' — 넷째 일요일. 부활절 운영 미확인 → +39 0575 62984",p:"Piazza Signorelli, Cortona"},
+   {t:"박물",x:"코르토나 에트루리아 박물관(MAEC) 10~17시",p:"MAEC, Cortona"},
    {s:1,t:"참고",x:"<b>부활절 점심 예약 필수</b> (현지 가족 손님으로 만석)"},
-   {t:"행사",x:"치타 델라 피에베 '살아있는 그림' + 부활절 장터 16:00~19:00 — 코르토나 40분 우회 (2026 기준)"},
+   {t:"행사",x:"치타 델라 피에베 '살아있는 그림' + 부활절 장터 16:00~19:00 — 코르토나 40분 우회 (2026 기준)",p:"Citta della Pieve"},
    {t:"참고",x:"동선상 불가: 피렌체 스코피오 델 카로 11:00(페스카라 약 4시간), 술모나 '마돈나 케 스카파' 정오"},
  ]},
- {d:"3/29",w:"월·파스케타",hol:1,leg:"키안티",ev:[
-   {s:1,t:"장터",x:"<b>부온콘벤토 골동품 박람회 '코제 델 파사토'</b> 3/27~29, 마을 전체, 무료 — 50분"},
-   {s:1,t:"장터",x:"그레베 골동품 시장 09:00~19:00 + 공예·먹거리 노점 — 30분 (2026 기준)"},
-   {t:"장터",x:"카솔레 델사 파스케타 장터 10:00~19:00 — 40분, 그레베와 묶기 (2026 기준)"},
-   {t:"러닝",x:"09:00 칸델리 11km 비경쟁 달리기 (당일 등록 미확인)"},
-   {t:"참고",x:"와이너리(안티노리, 로카 델레 마치에 등) 예약 권장"},
+ {d:"3/29",iso:"2027-03-29",w:"월·파스케타",hol:1,leg:"키안티",ev:[
+   {s:1,t:"장터",x:"<b>부온콘벤토 골동품 박람회 '코제 델 파사토'</b> 3/27~29, 마을 전체, 무료 — 50분",p:"Buonconvento"},
+   {s:1,t:"장터",x:"그레베 골동품 시장 09:00~19:00 + 공예·먹거리 노점 — 30분 (2026 기준)",p:"Piazza Matteotti, Greve in Chianti"},
+   {t:"장터",x:"카솔레 델사 파스케타 장터 10:00~19:00 — 40분, 그레베와 묶기 (2026 기준)",p:"Casole d'Elsa"},
+   {t:"러닝",x:"09:00 칸델리 11km 비경쟁 달리기 (당일 등록 미확인)",p:"Candeli, Bagno a Ripoli"},
+   {t:"참고",x:"와이너리(안티노리, 로카 델레 마치에 등) 예약 권장",p:"Antinori nel Chianti Classico"},
  ]},
- {d:"3/30",w:"화",leg:"키안티 → 피렌체",ev:[
-   {s:1,t:"장터",x:"<b>카시네 화요 장터</b> 07:00~14:00, 약 3km — 노볼리 호텔에서 트램으로 가까움"},
-   {t:"음악",x:"대안: 볼로냐 「나비부인」 20:00 (피렌체→볼로냐 고속열차 약 40분)"},
+ {d:"3/30",iso:"2027-03-30",w:"화",leg:"키안티 → 피렌체",ev:[
+   {s:1,t:"장터",x:"<b>카시네 화요 장터</b> 07:00~14:00, 약 3km — 노볼리 호텔에서 트램으로 가까움",p:"Parco delle Cascine, Firenze"},
+   {t:"음악",x:"대안: 볼로냐 「나비부인」 20:00 (피렌체→볼로냐 고속열차 약 40분)",p:"Teatro Comunale di Bologna"},
  ]},
- {d:"3/31",w:"수",leg:"피렌체",ev:[
+ {d:"3/31",iso:"2027-03-31",w:"수",leg:"피렌체",ev:[
    {s:1,t:"참고",x:"<b>12:00 최후의 만찬 4/4 무료표 예약 오픈</b> (cenacolovinciano.vivaticket.it, 이름 변경 불가)"},
-   {t:"전시",x:"우피치(+바사리 회랑), 아카데미아 미켈란젤로 특별전(~5/2)"},
-   {t:"장터",x:"산탐브로조 시장 월~토"},
+   {t:"전시",x:"우피치(+바사리 회랑), 아카데미아 미켈란젤로 특별전(~5/2)",p:"Galleria degli Uffizi, Firenze"},
+   {t:"장터",x:"산탐브로조 시장 월~토",p:"Mercato di Sant'Ambrogio, Firenze"},
  ]},
- {d:"4/1",w:"목",leg:"피렌체",ev:[
-   {s:1,t:"장터",x:"레푸블리카 광장 회랑 아래 꽃·식물 시장 08:00~14:00"},
-   {t:"전시",x:"팔라초 스트로치 「California Dreaming」 — 목요일 23시까지"},
+ {d:"4/1",iso:"2027-04-01",w:"목",leg:"피렌체",ev:[
+   {s:1,t:"장터",x:"레푸블리카 광장 회랑 아래 꽃·식물 시장 08:00~14:00",p:"Piazza della Repubblica, Firenze"},
+   {t:"전시",x:"팔라초 스트로치 「California Dreaming」 — 목요일 23시까지",p:"Palazzo Strozzi, Firenze"},
    {t:"참고",x:"피렌체 오페라극장(마조 피오렌티노): 3/30~4/1 공연 없음"},
  ]},
- {d:"4/2",w:"금",leg:"피렌체 → 파르마",ev:[
-   {s:1,t:"음악",x:"<b>볼로냐 시립극장 「나비부인」 18:00</b> (약 2h35, 판매 중)"},
-   {t:"장터",x:"볼로냐 피아촐라 장터 금·토, 메르카토 델레 에르베 월~토"},
-   {t:"참고",x:"필로타 궁전 €18 (17시 이후 €10)"},
+ {d:"4/2",iso:"2027-04-02",w:"금",leg:"피렌체 → 파르마",ev:[
+   {s:1,t:"음악",x:"<b>볼로냐 시립극장 「나비부인」 18:00</b> (약 2h35, 판매 중)",p:"Teatro Comunale di Bologna"},
+   {t:"장터",x:"볼로냐 피아촐라 장터 금·토, 메르카토 델레 에르베 월~토",p:"Mercato della Piazzola, Bologna"},
+   {t:"참고",x:"필로타 궁전 €18 (17시 이후 €10)",p:"Palazzo della Pilotta, Parma"},
  ]},
- {d:"4/3",w:"토",leg:"파르마 (+볼로냐 당일치기 추천)",ev:[
-   {s:1,t:"음악",x:"<b>볼로냐 「나비부인」 18:00</b> — 소프라노 안나 피로치 출연일"},
-   {t:"음악",x:"18:00 파르마 토스카니니 필하모닉 (모차르트 「프라하」) — 나비부인과 양자택일"},
-   {s:1,t:"행사",x:"<b>BBQ 엑스포</b> 09:30~19:00, 파르마 박람회장 — 온라인 €16 / 현장 €18, 시내 15분"},
-   {s:1,t:"장터",x:"파르마 기아이아 광장 장터 07:00~14:00"},
-   {t:"장터",x:"볼로냐 메르카토 리트로바토 농산물 장터 09:00~14:00"},
-   {t:"행사",x:"토레키아라 성 주말 가이드 투어 + 시식 점심 — 25분 (2026 기준)"},
+ {d:"4/3",iso:"2027-04-03",w:"토",leg:"파르마 (+볼로냐 당일치기 추천)",ev:[
+   {s:1,t:"음악",x:"<b>볼로냐 「나비부인」 18:00</b> — 소프라노 안나 피로치 출연일",p:"Teatro Comunale di Bologna"},
+   {t:"음악",x:"18:00 파르마 토스카니니 필하모닉 (모차르트 「프라하」) — 나비부인과 양자택일",p:"Auditorium Paganini, Parma"},
+   {s:1,t:"행사",x:"<b>BBQ 엑스포</b> 09:30~19:00, 파르마 박람회장 — 온라인 €16 / 현장 €18, 시내 15분",p:"Fiere di Parma"},
+   {s:1,t:"장터",x:"파르마 기아이아 광장 장터 07:00~14:00",p:"Piazza Ghiaia, Parma"},
+   {t:"장터",x:"볼로냐 메르카토 리트로바토 농산물 장터 09:00~14:00",p:"Mercato Ritrovato, Bologna"},
+   {t:"행사",x:"토레키아라 성 주말 가이드 투어 + 시식 점심 — 25분 (2026 기준)",p:"Castello di Torrechiara"},
  ]},
- {d:"4/4",w:"일·첫째일요일",leg:"파르마 → 밀라노 (10:00 리나테 반납)",ev:[
-   {t:"박물",x:"필로타 궁전(파르네세 극장) 무료 — 현장 발권 09:00~"},
+ {d:"4/4",iso:"2027-04-04",w:"일·첫째일요일",leg:"파르마 → 밀라노 (10:00 리나테 반납)",ev:[
+   {t:"박물",x:"필로타 궁전(파르네세 극장) 무료 — 현장 발권 09:00~",p:"Palazzo della Pilotta, Parma"},
    {t:"참고",x:"리나테 → M4 → Sant'Ambrogio → M2 → Garibaldi, 호텔에 짐 (약 40분)"},
-   {s:1,t:"행사",x:"브레라 공예·수집품 장터 09:00~18:00 (첫째 일요일, 2026 기준)"},
-   {s:1,t:"참고",x:"<b>14:00~15:00 최후의 만찬</b> (15분, 30분 전 도착) — M2 Cadorna 3정거장 + 도보 10분"},
-   {t:"박물",x:"스포르체스코 성 박물관(론다니니 피에타) — 첫째 일요일 무료, 마지막 입장 16:30"},
-   {t:"참고",x:"Via Dante → 두오모 광장 → 갈레리아. 18:00 저녁 Il Salotto di Milano(갈레리아 80, TheFork)"},
-   {s:1,t:"음악",x:"<b>20:00 라 스칼라 — 첼로 에토레 파가노 / 피아노 나오코 소노다</b> (판매 중, 1층 €80)"},
+   {s:1,t:"행사",x:"브레라 공예·수집품 장터 09:00~18:00 (첫째 일요일, 2026 기준)",p:"Via Brera, Milano"},
+   {s:1,t:"참고",x:"<b>14:00~15:00 최후의 만찬</b> (15분, 30분 전 도착) — M2 Cadorna 3정거장 + 도보 10분",p:"Cenacolo Vinciano, Milano"},
+   {t:"박물",x:"스포르체스코 성 박물관(론다니니 피에타) — 첫째 일요일 무료, 마지막 입장 16:30",p:"Castello Sforzesco, Milano"},
+   {t:"참고",x:"Via Dante → 두오모 광장 → 갈레리아. 18:00 저녁 Il Salotto di Milano(갈레리아 80, TheFork)",p:"Galleria Vittorio Emanuele II, Milano"},
+   {s:1,t:"음악",x:"<b>20:00 라 스칼라 — 첼로 에토레 파가노 / 피아노 나오코 소노다</b> (판매 중, 1층 €80)",p:"Teatro alla Scala, Milano"},
  ]},
- {d:"4/5",w:"월",leg:"밀라노 → 크라쿠프",ev:[
-   {t:"참고",x:"10:30 10 Corso Como 매장·갤러리 → 가에 아울렌티 광장 → 보스코 베르티칼레"},
-   {s:1,t:"참고",x:"<b>12:30 오스테리아 델 코르소</b> (Corso Garibaldi 75, +39 02 659 7441, 예약)"},
-   {t:"박물",x:"14:30 폴디 페촐리 미술관 (월 10~18시, €15) → 몬테나폴레오네 거리"},
+ {d:"4/5",iso:"2027-04-05",w:"월",leg:"밀라노 → 크라쿠프",ev:[
+   {t:"참고",x:"10:30 10 Corso Como 매장·갤러리 → 가에 아울렌티 광장 → 보스코 베르티칼레",p:"10 Corso Como, Milano"},
+   {s:1,t:"참고",x:"<b>12:30 오스테리아 델 코르소</b> (Corso Garibaldi 75, +39 02 659 7441, 예약)",p:"Corso Garibaldi 75, Milano"},
+   {t:"박물",x:"14:30 폴디 페촐리 미술관 (월 10~18시, €15) → 몬테나폴레오네 거리",p:"Museo Poldi Pezzoli, Milano"},
    {t:"참고",x:"월요일 휴관: 브레라·스포르체스코 박물관·최후의 만찬. 밀라노 아트위크 시작(4/5~11)"},
    {t:"참고",x:"18:00경 Garibaldi → 말펜사 익스프레스(약 41분, €15) → MXP T1. <b>W62068 21:30→23:25 크라쿠프</b>(4월 시각 재확인)"},
  ]},
- {d:"4/6",w:"화",leg:"크라쿠프",ev:[
-   {s:1,t:"장터",x:"스타리 클레파시 시장 평일 06~18시"},
-   {t:"전시",x:"국립박물관 「단테의 거울」 (~5/23)"},
-   {t:"음악",x:"19:00 마조프셰 민속무용단 (ICE 크라쿠프, 190즈워티~)"},
+ {d:"4/6",iso:"2027-04-06",w:"화",leg:"크라쿠프",ev:[
+   {s:1,t:"장터",x:"스타리 클레파시 시장 평일 06~18시",p:"Stary Kleparz, Krakow"},
+   {t:"전시",x:"국립박물관 「단테의 거울」 (~5/23)",p:"Muzeum Narodowe w Krakowie"},
+   {t:"음악",x:"19:00 마조프셰 민속무용단 (ICE 크라쿠프, 190즈워티~)",p:"ICE Krakow"},
    {t:"참고",x:"예약: 아우슈비츠(낮은 가이드 투어만)·바벨성 시간지정권·비엘리치카 소금광산. 거리 행사 없음"},
  ]},
- {d:"4/7–8",w:"수~목",leg:"자코파네·코시첼리스코",ev:[
-   {s:1,t:"자연",x:"호호워프스카 계곡 크로커스 — 개화 해마다 다름(2025 4/3~5, 2026 4/13~21) → 직전 웹캠 확인"},
-   {t:"참고",x:"타트라 국립공원 입장 11즈워티 / 시바 폴라나 주차 20~30즈워티(현금)"},
-   {t:"장터",x:"구바우프카 아래 시장, 크루프프키 거리 (현금)"},
+ {d:"4/7–8",iso:"2027-04-07",w:"수~목",leg:"자코파네·코시첼리스코",ev:[
+   {s:1,t:"자연",x:"호호워프스카 계곡 크로커스 — 개화 해마다 다름(2025 4/3~5, 2026 4/13~21) → 직전 웹캠 확인",p:"Dolina Chocholowska"},
+   {t:"참고",x:"타트라 국립공원 입장 11즈워티 / 시바 폴라나 주차 20~30즈워티(현금)",p:"Siwa Polana, Zakopane"},
+   {t:"장터",x:"구바우프카 아래 시장, 크루프프키 거리 (현금)",p:"Krupowki, Zakopane"},
    {t:"참고",x:"오스치펙: 원산지 보호 제품은 5~9월만, 4월 노점 치즈는 대부분 소젖"},
-   {t:"온천",x:"호훌로프스키에 온천 09~22시, 예약 불필요"},
+   {t:"온천",x:"호훌로프스키에 온천 09~22시, 예약 불필요",p:"Chocholowskie Termy"},
  ]},
- {d:"4/8",w:"목·저녁",leg:"브로츠와프",ev:[
-   {t:"음악",x:"19:00 브로츠와프 오페라 「폴란드의 결혼식」 (신작, 60~300즈워티) — 14:52 기차면 가능하나 빠듯"},
-   {s:1,t:"참고",x:"난쟁이 동상 찾기 산책 (지도: 광장 관광안내소 Rynek 14)"},
+ {d:"4/8",iso:"2027-04-08",w:"목·저녁",leg:"브로츠와프",ev:[
+   {t:"음악",x:"19:00 브로츠와프 오페라 「폴란드의 결혼식」 (신작, 60~300즈워티) — 14:52 기차면 가능하나 빠듯",p:"Opera Wroclawska"},
+   {s:1,t:"참고",x:"난쟁이 동상 찾기 산책 (지도: 광장 관광안내소 Rynek 14)",p:"Rynek, Wroclaw"},
  ]},
- {d:"4/9",w:"금·귀국",leg:"브로츠와프 → 서울 (LO2005 16:45)",ev:[
-   {s:1,t:"박물",x:"라츠와비체 파노라마 08:30~ (50즈워티, 30분, 시간 지정 온라인 표)"},
-   {s:1,t:"장터",x:"할라 타르고바 실내시장 08:00~18:30"},
+ {d:"4/9",iso:"2027-04-09",w:"금·귀국",leg:"브로츠와프 → 서울 (LO2005 16:45)",ev:[
+   {s:1,t:"박물",x:"라츠와비체 파노라마 08:30~ (50즈워티, 30분, 시간 지정 온라인 표)",p:"Panorama Raclawicka, Wroclaw"},
+   {s:1,t:"장터",x:"할라 타르고바 실내시장 08:00~18:30",p:"Hala Targowa, Wroclaw"},
    {t:"장터",x:"아르티숍 수공예 장터 — 2026년 4/10~12, 2027 날짜 미발표"},
    {t:"참고",x:"공항: 106번 버스 40~50분, 4.60즈워티 (차내 카드)"},
  ]},
 ];
 const ICON={음악:"🎵",행사:"🎭",장터:"🛒",전시:"🖼️",박물:"🏛️",자연:"🌸",온천:"♨️",러닝:"🏃",참고:"ℹ️"};
-// 체크리스트
+const TODAY=new Date().toISOString().slice(0,10);
+
 document.getElementById('clbody').innerHTML=CHECK.map(c=>
   `<div class="clrow"><div class="clwhen">${c[0]}</div><div>${c[1]}</div></div>`).join('');
-// 필터
+
 const FILTERS=[["all","전체"],["star","★ 추천"],["음악","🎵 음악"],["장터","🛒 장터"],["행사","🎭 행사"],["전시","🖼️ 전시"],["박물","🏛️ 박물관"],["자연","🌸 자연"]];
 let active="all";
 const fbox=document.getElementById('filters');
 fbox.innerHTML=FILTERS.map(f=>`<button class="fbtn${f[0]==='all'?' on':''}" data-f="${f[0]}">${f[1]}</button>`).join('');
-// 날짜 렌더
+
 document.getElementById('days').innerHTML=DAYS.map((D,i)=>{
-  const evs=D.ev.map(e=>
-    `<div class="ev${e.s?' star':''}" data-t="${e.t}" data-s="${e.s?1:0}">
+  const isToday = D.iso===TODAY;
+  const evs=D.ev.map(e=>{
+    const map = e.p?` <a class="maplink" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.p)}" target="_blank" rel="noopener">📍 길찾기</a>`:'';
+    return `<div class="ev${e.s?' star':''}" data-t="${e.t}" data-s="${e.s?1:0}">
        <div class="ic">${e.s?'⭐':(ICON[e.t]||'•')}</div>
-       <div class="etext"><span class="tag">${e.t}</span>${e.x}</div></div>`).join('');
-  return `<section class="day" id="d${i}" data-day>
-    <div class="dhead"><span class="ddate">${D.d}</span><span class="ddow${D.hol?' hol':''}">${D.w}</span></div>
+       <div class="etext"><span class="tag">${e.t}</span>${e.x}${map}</div></div>`;
+  }).join('');
+  return `<section class="day${isToday?' today':''}" id="d${i}" data-day data-iso="${D.iso}">
+    <div class="dhead"><span class="ddate">${D.d}</span><span class="ddow${D.hol?' hol':''}">${D.w}</span>${isToday?'<span class="tdy">오늘</span>':''}</div>
     <p class="dleg">${D.leg}</p>${evs}</section>`;
 }).join('');
-// 필터 동작
+
 fbox.addEventListener('click',e=>{
   const b=e.target.closest('.fbtn'); if(!b)return;
   active=b.dataset.f;
@@ -257,6 +264,15 @@ fbox.addEventListener('click',e=>{
     });
     day.classList.toggle('hide',shown===0);
   });
+});
+
+document.getElementById('todayBtn').addEventListener('click',()=>{
+  let el=document.querySelector('[data-iso="'+TODAY+'"]');
+  if(!el){ // 여행 기간 밖이면 가장 가까운 예정일로
+    const up=[...document.querySelectorAll('[data-iso]')].find(d=>d.dataset.iso>=TODAY);
+    el=up||document.querySelector('[data-iso]');
+  }
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
 });
 </script>
 </body>
