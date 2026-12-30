@@ -44,17 +44,20 @@
   .ddow.hol{background:#7a3b8f}
   .tdy{font-size:11px;font-weight:800;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:1px 6px}
   .dleg{font-size:12.5px;color:var(--sub);margin:0 0 9px}
-  .ev{display:flex;gap:9px;padding:9px 0;border-top:1px dashed var(--line)}
+  .ev{display:flex;gap:9px;padding:10px 0;border-top:1px dashed var(--line);align-items:flex-start}
   .ev:first-of-type{border-top:none;padding-top:4px}
   .ev.star{background:linear-gradient(90deg,var(--accent-soft),transparent);margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:8px;border-top-color:transparent}
-  .ic{flex:0 0 22px;text-align:center;font-size:15px;padding-top:1px}
-  .etext{flex:1;font-size:14px}
-  .etext b{font-weight:700}
-  .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--sub);background:var(--chip);
+  .ic{flex:0 0 20px;text-align:center;font-size:15px;padding-top:1px}
+  .ebody{flex:1;min-width:0}
+  .etop{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center}
+  .etitle{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:600;line-height:1.4}
+  .etitle b{font-weight:800}
+  .enote{font-size:11px;color:var(--sub);margin-top:4px;line-height:1.45}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;color:var(--sub);background:var(--chip);
     border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:1px}
   .star .tag{background:#fff}
-  .maplink{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#fff;
-    background:var(--accent);border-radius:7px;padding:3px 9px;text-decoration:none}
+  .maplink{flex:0 0 auto;margin-left:auto;display:inline-block;font-size:11.5px;font-weight:700;color:#fff;
+    background:var(--accent);border-radius:7px;padding:3px 9px;text-decoration:none;white-space:nowrap}
   .maplink.tr{background:#2f6f6a}
   .note{color:var(--sub);font-size:13px}
   .hide{display:none!important}
@@ -233,10 +236,14 @@ fbox.innerHTML=FILTERS.map(f=>`<button class="fbtn${f[0]==='all'?' on':''}" data
 document.getElementById('days').innerHTML=DAYS.map((D,i)=>{
   const isToday = D.iso===TODAY;
   const evs=D.ev.map(e=>{
-    const map = e.p?`<div><a class="maplink${e.tr?' tr':''}" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.p)}${e.tr?'&travelmode=transit':''}" target="_blank" rel="noopener">${e.tr?'🚆':'📍'} ${e.pl||e.p}${e.tr?' · 대중교통':''}</a></div>`:'';
+    let full=e.x, title=full, note='';
+    const si=full.indexOf(' — ');
+    if(si>=0){ title=full.slice(0,si); note=full.slice(si+3); }
+    else { const mm=full.match(/^(.*\S)\s(\([^()]*\))\s*$/); if(mm){ title=mm[1]; note=mm[2]; } }
+    const map = e.p?`<a class="maplink${e.tr?' tr':''}" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.p)}${e.tr?'&travelmode=transit':''}" target="_blank" rel="noopener">${e.tr?'🚆':'📍'} ${e.pl||e.p}</a>`:'';
     return `<div class="ev${e.s?' star':''}" data-t="${e.t}" data-s="${e.s?1:0}">
        <div class="ic">${e.s?'⭐':(ICON[e.t]||'•')}</div>
-       <div class="etext"><span class="tag">${e.t}</span>${e.x}${map}</div></div>`;
+       <div class="ebody"><div class="etop"><span class="etitle"><span class="tag">${e.t}</span>${title}</span>${map}</div>${note?`<div class="enote">${note}</div>`:''}</div></div>`;
   }).join('');
   return `<section class="day${isToday?' today':''}" id="d${i}" data-day data-iso="${D.iso}">
     <div class="dhead"><span class="ddate">${D.d}</span><span class="ddow${D.hol?' hol':''}">${D.w}</span>${isToday?'<span class="tdy">오늘</span>':''}</div>
