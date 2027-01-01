@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이탈리아 관광명소 베스트 30</title>
+<style>
+  :root{
+    --bg:#faf6f0; --card:#fff; --ink:#2b2420; --sub:#8a7d70; --line:#ece3d7;
+    --accent:#c4502e; --accent-soft:#fbeee7; --chip:#f1eadf;
+    --free:#2f6f6a; --free-soft:#e7f1f0; --paid:#d98a2b; --paid-soft:#fbf0e0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",Segoe UI,Roboto,sans-serif;
+    line-height:1.55;font-size:15px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 14px 60px}
+  header{padding:22px 2px 10px}
+  h1{font-size:21px;margin:0 0 4px;letter-spacing:-.3px}
+  .sub{color:var(--sub);font-size:13px;margin:0}
+  .toplinks{display:flex;gap:8px;margin:12px 0 6px;flex-wrap:wrap}
+  .toplinks a{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);
+    border-radius:999px;padding:7px 13px;font-size:13px;color:var(--ink);text-decoration:none;font-weight:600}
+  .toplinks a.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:9px 0;margin:4px -14px 0;
+    padding-left:14px;padding-right:14px;display:flex;gap:7px;overflow-x:auto;border-bottom:1px solid var(--line)}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--sub);
+    border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .subfilters{display:flex;gap:7px;margin:11px 0 2px}
+  .fbtn{border:1px solid var(--line);background:var(--card);color:var(--sub);
+    border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
+  .fbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:14px 2px 2px}
+  .cname{font-size:19px;font-weight:800;letter-spacing:-.2px}
+  .cstat{font-size:12.5px;color:var(--sub)}
+  .coff{font-size:11px;font-weight:800;color:#7a3b8f;border:1px solid #7a3b8f;border-radius:6px;padding:1px 6px}
+  .card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--paid);
+    border-radius:14px;margin:10px 0;padding:12px 14px}
+  .card.free{border-left-color:var(--free)}
+  .ctop{display:flex;flex-wrap:wrap;gap:6px 9px;align-items:center}
+  .ctitle{flex:1 1 auto;min-width:0;font-size:15px;font-weight:800;line-height:1.35}
+  .corig{font-weight:400;color:var(--sub);font-size:12px}
+  .badge{flex:0 0 auto;font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;white-space:nowrap}
+  .badge.free{background:var(--free-soft);color:var(--free)}
+  .badge.paid{background:var(--paid-soft);color:#a9641a}
+  .maplink{flex:0 0 auto;display:inline-block;font-size:11.5px;font-weight:700;color:#fff;
+    background:var(--free);border-radius:7px;padding:3px 9px;text-decoration:none;white-space:nowrap}
+  .fee{font-size:12.5px;color:#a9641a;font-weight:700;margin-top:5px}
+  .desc{font-size:13px;color:var(--ink);margin-top:4px}
+  .kw{display:inline-block;font-size:11px;font-weight:700;color:var(--sub);background:var(--chip);border-radius:5px;padding:1px 7px;margin-top:6px;margin-right:5px}
+  .cnote{font-size:11.5px;color:var(--sub);margin-top:5px}
+  .pending{background:var(--accent-soft);border:1px dashed var(--accent);border-radius:12px;
+    padding:11px 13px;font-size:12.5px;color:#8a4a34;margin:10px 0}
+  .hide{display:none!important}
+  footer{color:var(--sub);font-size:12px;margin-top:22px;padding:0 4px;line-height:1.7}
+  footer b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>이탈리아 관광명소 베스트 30</h1>
+  <p class="sub">도시별 구글 후기 많은 순 30곳 · 🔵 무료 / 🟠 유료 · 출처: 「이탈리아 여행연구소」(이상호 가이드)</p>
+  <div class="toplinks">
+    <a class="primary" href="https://bwanlee69.github.io/travel-planner/">← 동선 편집기</a>
+    <a href="https://bwanlee69.github.io/travel-planner/events.html">📅 일자별 일정</a>
+  </div>
+  <p class="sub" style="margin-top:8px">각 명소의 <b>📍 버튼</b>을 누르면 <b>현재 위치 → 그 장소</b>로 구글맵 길찾기가 열립니다. 총 150곳 중 약 <b>70곳이 무료</b>입니다.</p>
+</header>
+
+<div class="tabs" id="tabs"></div>
+<div class="subfilters" id="subfilters">
+  <button class="fbtn on" data-p="all">전체</button>
+  <button class="fbtn" data-p="free">🔵 무료만</button>
+  <button class="fbtn" data-p="paid">🟠 유료만</button>
+</div>
+<div id="list"></div>
+
+<footer>
+  <b>🔵 무료 입장 / 🟠 유료 입장</b> — 요금은 2027년 기준(변동 가능). 휴관일·예약은 방문 전 공식 홈에서 재확인하세요.<br>
+  지금은 영상에서 언급된 <b>대표 명소</b> 위주로 실려 있고, <b>도시별 30곳 전체 상세</b>는 리서치(어사이드) 결과가 나오면 채워집니다.<br><br>
+  <b>가이드 팁:</b> 각 도시 첫날은 반나절 현지 가이드 투어로 전반을 듣고, 나머지는 자유여행으로 계획하는 것을 권장.
+</footer>
+</div>
+
+<script>
+// free:true=무료(🔵), false=유료(🟠) · p: 구글맵 목적지(원어) · kw 키워드 · d 설명 · fee 요금 · note 비고
+const CITIES=[
+ {id:"roma",name:"로마",free:20,total:30,pending:true,places:[
+   {n:"콜로세움·포로 로마노·팔라티노",o:"Colosseo",free:false,fee:"€18 (~2027.2) → €26 (2027.3.1~) · 포로 로마노+팔라티노 포함",kw:"고대 로마",d:"월 1회 무료일은 온라인 예약 불가·현장 선착순·대기 김 → 무료일 방문 비권장",p:"Colosseo, Roma",note:"예약 권장"},
+   {n:"바티칸 박물관",o:"Musei Vaticani",free:false,fee:"€22 (2027~) + 온라인 예약비 €5 별도",kw:"미술·시스티나 성당",d:"예약·동선 난이도 높음 → 첫 방문은 바티칸 투어 권장",p:"Musei Vaticani, Roma",note:"투어 권장"},
+ ]},
+ {id:"firenze",name:"피렌체",free:11,total:30,pending:true,places:[
+   {n:"우피치 미술관",o:"Galleria degli Uffizi",free:false,fee:"당일 €26 / 예약 €30 / 16시 이후 당일 €20",kw:"르네상스 회화",d:"작품·전시실 많음 → 첫 방문은 투어 권장",p:"Galleria degli Uffizi, Firenze",note:"월요일 휴무"},
+   {n:"아카데미아 미술관",o:"Galleria dell'Accademia",free:false,fee:"특별전 기간 €23",kw:"다비드상",d:"방문 시기 전시 내용 공식 홈 확인",p:"Galleria dell'Accademia, Firenze",note:"월요일 휴무"},
+   {n:"두오모 (산타 마리아 델 피오레)",o:"Cattedrale di Santa Maria del Fiore",free:true,fee:"성당 내부 무료 / 쿠폴라 €30 (브루넬레스키 패스)",kw:"대성당·쿠폴라",d:"쿠폴라 등반은 시간 예약 필수",p:"Cattedrale di Santa Maria del Fiore, Firenze"},
+   {n:"미켈란젤로 광장",o:"Piazzale Michelangelo",free:true,fee:"무료",kw:"전망·노을",d:"시내가 한눈에, 해질 무렵 추천",p:"Piazzale Michelangelo, Firenze"},
+ ]},
+ {id:"milano",name:"밀라노",free:11,total:30,pending:true,places:[
+   {n:"밀라노 두오모",o:"Duomo di Milano",free:false,fee:"€10 (박물관 포함) / 테라스 계단 €22 · 엘리베이터 €26",kw:"대성당·옥상 테라스",d:"",p:"Duomo di Milano"},
+   {n:"최후의 만찬",o:"Cenacolo Vinciano",free:false,fee:"€25 (2027~)",kw:"레오나르도 다빈치",d:"예약 매우 치열 → 미리 준비",p:"Cenacolo Vinciano, Milano",note:"월요일 휴무"},
+   {n:"브레라 미술관",o:"Pinacoteca di Brera",free:false,fee:"요금 확인 필요",kw:"회화",d:"",p:"Pinacoteca di Brera, Milano",note:"월요일 휴무"},
+   {n:"산 마우리치오 성당",o:"San Maurizio al Monastero Maggiore",free:true,fee:"무료",kw:"프레스코",d:"벽·천장이 작품으로 가득",p:"Chiesa di San Maurizio al Monastero Maggiore, Milano"},
+ ]},
+ {id:"venezia",name:"베네치아",free:14,total:30,pending:true,offroute:true,places:[
+   {n:"산마르코 대성당",o:"Basilica di San Marco",free:false,fee:"€10 (팔라도로 박물관·테라스 추가)",kw:"비잔틴·황금 모자이크",d:"2026~ 현장매표 폐지, 온라인+입장시간 예약, 조기매진",p:"Basilica di San Marco, Venezia",note:"예약 필수"},
+   {n:"두칼레 궁전",o:"Palazzo Ducale",free:false,fee:"€35 / 30일 전 온라인 €30",kw:"탄식의 다리·감옥",d:"나이별 할인 있음(구입 전 확인)",p:"Palazzo Ducale, Venezia"},
+   {n:"리알토 다리",o:"Ponte di Rialto",free:true,fee:"무료",kw:"운하 전망",d:"",p:"Ponte di Rialto, Venezia"},
+   {n:"아카데미아 다리",o:"Ponte dell'Accademia",free:true,fee:"무료",kw:"운하 전망",d:"",p:"Ponte dell'Accademia, Venezia"},
+   {n:"산 조르조 섬",o:"San Giorgio Maggiore",free:true,fee:"무료",kw:"노을 명소",d:"주홍빛 베네치아 풍경",p:"San Giorgio Maggiore, Venezia"},
+ ]},
+ {id:"napoli",name:"나폴리",free:14,total:30,pending:true,offroute:true,places:[
+   {n:"국립 고고학 박물관",o:"Museo Archeologico Nazionale",free:false,fee:"€22 (2027~)",kw:"폼페이 유물",d:"폼페이 출토 유물 전시",p:"Museo Archeologico Nazionale, Napoli"},
+   {n:"폼페이 유적",o:"Pompei Scavi",free:false,fee:"요금 확인 필요",kw:"고대 유적·근교",d:"나폴리 근교",p:"Pompei Scavi, Pompei"},
+   {n:"엘모성",o:"Castel Sant'Elmo",free:false,fee:"요금 확인 필요",kw:"전망",d:"나폴리 시내가 한눈에",p:"Castel Sant'Elmo, Napoli"},
+   {n:"스파카 나폴리",o:"Spaccanapoli",free:true,fee:"무료",kw:"구시가 골목",d:"과거와 현재가 공존",p:"Spaccanapoli, Napoli"},
+   {n:"톨레도 거리",o:"Via Toledo",free:true,fee:"무료",kw:"번화가",d:"",p:"Via Toledo, Napoli"},
+ ]},
+];
+
+let activeCity = "roma", activePaid = "all";
+const hash = (location.hash||"").replace("#","");
+if(CITIES.some(c=>c.id===hash)) activeCity = hash;
+
+const tabs=document.getElementById('tabs');
+tabs.innerHTML=CITIES.map(c=>`<button class="tab${c.id===activeCity?' on':''}" data-c="${c.id}">${c.name}${c.offroute?' ·참고':''}</button>`).join('');
+
+function card(pl){
+  const cls = pl.free?'free':'';
+  const badge = pl.free?'<span class="badge free">🔵 무료</span>':'<span class="badge paid">🟠 유료</span>';
+  const map = pl.p?`<a class="maplink" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pl.p)}" target="_blank" rel="noopener">📍 길찾기</a>`:'';
+  const fee = (!pl.free && pl.fee)?`<div class="fee">${pl.fee}</div>`:'';
+  const desc = pl.d?`<div class="desc">${pl.d}</div>`:'';
+  const kw = pl.kw?`<span class="kw">${pl.kw}</span>`:'';
+  const note = pl.note?`<span class="cnote">· ${pl.note}</span>`:'';
+  return `<div class="card ${cls}" data-free="${pl.free?1:0}">
+    <div class="ctop"><span class="ctitle">${pl.n} <span class="corig">${pl.o}</span></span>${badge}${map}</div>
+    ${fee}${desc}<div>${kw}${note}</div></div>`;
+}
+
+function render(){
+  const c=CITIES.find(x=>x.id===activeCity);
+  let html=`<div class="chead"><span class="cname">${c.name}</span><span class="cstat">30곳 중 ${c.free}곳 무료</span>${c.offroute?'<span class="coff">이번 일정 외 · 참고</span>':''}</div>`;
+  const places=c.places.filter(p=> activePaid==='all' || (activePaid==='free'&&p.free) || (activePaid==='paid'&&!p.free));
+  html += places.map(card).join('') || '<div class="pending">이 필터에 해당하는 명소가 아직 없습니다.</div>';
+  if(c.pending) html += `<div class="pending">📝 위는 영상에서 언급된 <b>대표 명소</b>입니다. <b>${c.name} 베스트 30 전체(후기 수·키워드·상세)</b>는 리서치 결과가 나오면 여기에 채워집니다.</div>`;
+  document.getElementById('list').innerHTML=html;
+}
+render();
+
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;
+  activeCity=b.dataset.c;[...tabs.children].forEach(x=>x.classList.toggle('on',x===b));
+  history.replaceState(null,'','#'+activeCity);render();});
+document.getElementById('subfilters').addEventListener('click',e=>{const b=e.target.closest('.fbtn');if(!b)return;
+  activePaid=b.dataset.p;[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));render();});
+</script>
+</body>
+</html>
